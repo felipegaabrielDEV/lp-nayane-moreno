@@ -1,0 +1,6 @@
+# Rastreadores podem entrar. A página principal segue com noindex até a liberação final;
+# quando for liberada, basta tirar a meta robots do index.html.
+User-agent: *
+Allow: /
+
+Sitemap: https://dranayanemorenoortodontia.com.br/sitemap.xml

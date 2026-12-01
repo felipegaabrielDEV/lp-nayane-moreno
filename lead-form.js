@@ -15,7 +15,7 @@
    as conversões otimizadas do Google Ads, e é apagado logo depois do evento.
 
    Origem da visita: na chegada, os parâmetros UTM são lidos e guardados na
-   sessão (sessionStorage "nm_origin"). Se o gestor de tráfego passar links da
+   sessão (sessionStorage "nm_origin"; campanha, conjunto e anúncio em "nm_utm"). Se o gestor de tráfego passar links da
    Tintim por origem, basta preencher LINKS_POR_ORIGEM abaixo.
    ========================================================================== */
 (function () {
@@ -52,11 +52,22 @@
         if (f === "google" && ["organic", "perfil", "gbp", "maps"].includes(m)) return "google_perfil";
         return "";
     }
+    /* Parâmetros de campanha (campanha, conjunto e anúncio), guardados na sessão do navegador para seguirem
+       junto do Lead mesmo que a pessoa navegue pela página antes de enviar. Só texto curto e limpo; chegou uma
+       visita nova com UTM, ela substitui a anterior. Não vão para a mensagem do WhatsApp. */
+    const PARAMETROS_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+    const limparUtm = valor => (valor || "").replace(/[^\p{L}\p{N} _.:|\-\/+]/gu, "").trim().slice(0, 100);
     try {
         const q = new URLSearchParams(location.search);
         const origem = resolverOrigem(q.get("utm_source"), q.get("utm_medium"));
         if (origem) sessionStorage.setItem("nm_origin", origem);
+        if (PARAMETROS_UTM.some(nome => q.get(nome))) {
+            const guardado = {};
+            PARAMETROS_UTM.forEach(nome => { const v = limparUtm(q.get(nome)); if (v) guardado[nome] = v; });
+            sessionStorage.setItem("nm_utm", JSON.stringify(guardado));
+        }
     } catch (erro) { }
+    const utmDaVisita = () => { try { return JSON.parse(sessionStorage.getItem("nm_utm") || "{}"); } catch (erro) { return {}; } };
     const origemDaVisita = () => { try { return sessionStorage.getItem("nm_origin") || "direto"; } catch (erro) { return "direto"; } };
 
     /* ---------- Posição do botão no rastreamento ----------
@@ -235,16 +246,19 @@
         const base = LINKS_POR_ORIGEM[origem] || (numero ? `https://wa.me/${numero}` : "https://wa.me/");
         const url = `${base}${base.includes("?") ? "&" : "?"}text=${encodeURIComponent(mensagem)}`;
 
-        // Rastreamento: só as respostas de múltipla escolha (perfil e convênio não são dado de saúde).
+        // Rastreamento: só o perfil (adulto ou adolescente) e a origem da visita. Convênio (nem se tem, nem qual) NÃO vai
+        // para o dataLayer; fica só na mensagem do WhatsApp, que é conversa direta com o consultório.
         // O nome nunca vai; o telefone só embaralhado, e é apagado do dataLayer logo depois.
         const lead = {
             form_id: "whatsapp_lead",
             cta_position: posicaoRastreio(origemBotao),
             perfil_paciente: respostas.paciente,
-            convenio: respostas.convenio,
-            visit_origin: origem
+            visit_origin: origem,
+            ...utmDaVisita()
         };
-        if (hashTelefone && telefoneDoHash === e164(campos.whatsapp.value)) lead.ec_phone_sha256 = hashTelefone;
+        // O telefone embaralhado só entra no evento com consentimento de marketing (e não quando a pessoa recusou).
+        const escolha = window.nmConsent && window.nmConsent.ler();
+        if (escolha && escolha.m && hashTelefone && telefoneDoHash === e164(campos.whatsapp.value)) lead.ec_phone_sha256 = hashTelefone;
         track("generate_lead", lead);
         if (lead.ec_phone_sha256) (window.dataLayer = window.dataLayer || []).push({ ec_phone_sha256: undefined });
         track("click_whatsapp", { cta_position: posicaoRastreio(origemBotao), link_url: base });
