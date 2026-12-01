@@ -210,6 +210,8 @@ Abaixo, o horário (o mesmo deste site) e o rodapé com nome, Cirurgiã-Dentista
 
 **Testes feitos (01/12/2026):** 320 a 1920 px sem rolagem horizontal, sem erros no console, todas as imagens e a Montserrat carregando, ordem e destinos dos quatro botões conferidos, cartão 2 chegando ao site com a origem `instagram_bio`.
 
+**Refinamento visual (01/12/2026):** só o visual mudou, sem tocar em texto, destino ou ordem. Fundo em degradê de menta com manchas de luz verde (só CSS), foto do consultório em cartão arredondado com a logo numa placa que invade a foto, fotos dos cartões fundidas ao fundo por máscara, sombras em camadas, horário em cartão com selo de relógio e rodapé em faixa verde-escura. Só tons das cores oficiais do site. A foto do topo agora é uma `<img>` com texto alternativo.
+
 ---
 
 ## ✅ Pendências de conteúdo

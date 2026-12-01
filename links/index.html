@@ -8,7 +8,7 @@
     <meta name="description" content="Dra. Nayane Moreno, Cirurgiã-Dentista CRO-SE 2301, em Aracaju. Atendimento clínico, tratamento ortodôntico, método miofuncional e localização do consultório.">
     <!-- Prévia: sem indexação até a aprovação final (mesma regra do site). -->
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#F7F9F8">
+    <meta name="theme-color" content="#0F3F36">
 
     <!-- Compartilhamento: a mesma imagem do site de Ortodontia -->
     <meta property="og:type" content="website">
@@ -25,14 +25,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="preload" as="image" href="../assets/links/topo-celular.webp" media="(max-width: 899px)">
-    <link rel="preload" as="image" href="../assets/links/topo-computador.webp" media="(min-width: 900px)">
+    <link rel="preload" as="image" href="../assets/links/topo-celular.webp" media="(max-width: 719px)">
+    <link rel="preload" as="image" href="../assets/links/topo-computador.webp" media="(min-width: 720px)">
 
     <!-- ==========================================================================
          Página de links da bio do Instagram
          Estrutura da página de links da Vallenci (topo com foto, quatro cartões,
          horário e rodapé), com a identidade do site de Ortodontia: mesmas cores
-         (tokens do :root, copiados de styles.css) e Montserrat.
+         (tokens do :root, copiados de styles.css) e Montserrat. Só variações tonais
+         dessas cores (transparências e degradês); nenhuma cor nova.
          Sem rastreamento e sem cookies: a origem "instagram_bio" chega ao site de
          Ortodontia pela UTM do cartão 2. Para trocar um destino, mude só o href.
          ========================================================================== -->
@@ -42,6 +43,7 @@
             --marca: #16AD8E;
             --verde: #0F3F36;
             --botao: #0F7A64;
+            --botao-2: #0B6352;
             --menta: #E8F6F1;
             --menta-2: #CDEBE2;
             --fundo: #F7F9F8;
@@ -49,63 +51,80 @@
             --texto: #56615F;
             --branco: #fff;
             --fonte: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
-            --raio: 20px;
-            --sombra: 0 22px 44px -28px rgba(15, 63, 54, .55);
-            --sombra-hover: 0 28px 50px -26px rgba(15, 63, 54, .6);
+            --raio: 22px;
+            /* Sombras em camadas (contato, corpo e profundidade), na cor do verde-escuro */
+            --sombra: 0 1px 2px rgba(15, 63, 54, .1), 0 10px 22px -12px rgba(15, 63, 54, .3), 0 28px 48px -32px rgba(15, 63, 54, .5);
+            --sombra-hover: 0 2px 4px rgba(15, 63, 54, .12), 0 16px 30px -14px rgba(15, 63, 54, .36), 0 36px 56px -32px rgba(15, 63, 54, .55);
         }
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        html { -webkit-text-size-adjust: 100%; }
+        html { -webkit-text-size-adjust: 100%; background: var(--verde); }
+
+        /* ---------- Fundo ----------
+           Degradê de branco-esverdeado para menta, com três manchas de luz verde (círculos suaves) em alturas
+           diferentes. É só CSS, sem imagem, então não pesa no celular. Para mexer na intensidade, mude o .xx dos rgba. */
         body {
             min-height: 100vh;
             font-family: var(--fonte);
             color: var(--tinta);
-            background: linear-gradient(180deg, var(--fundo) 0, var(--fundo) 520px, var(--menta) 100%);
+            background:
+                radial-gradient(520px 460px at 108% 14%, rgba(22, 173, 142, .17), transparent 70%),
+                radial-gradient(560px 520px at -14% 46%, rgba(22, 173, 142, .13), transparent 70%),
+                radial-gradient(640px 520px at 112% 82%, rgba(22, 173, 142, .12), transparent 70%),
+                linear-gradient(180deg, var(--fundo) 0, var(--menta) 34%, var(--menta-2) 100%);
+            background-color: var(--menta);
+            display: flow-root; /* evita a margem do topo vazar e mostrar o verde do html acima da foto */
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
         }
         a { color: inherit; text-decoration: none; }
-        :focus-visible { outline: 3px solid var(--marca); outline-offset: 3px; border-radius: 6px; }
+        :focus-visible { outline: 3px solid var(--marca); outline-offset: 3px; border-radius: 8px; }
 
         .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
         .icon { width: 1.15em; height: 1.15em; flex: none; }
 
-        /* ---------- Topo: foto do consultório + logo ----------
-           Celular: visão geral do consultório (vertical). Computador: cadeira junto à janela.
-           Para trocar a foto, substitua os arquivos em assets/links/ mantendo o nome. */
-        .topo {
+        /* ---------- Topo: foto do consultório em cartão + logo numa placa que invade a foto ----------
+           Celular: visão geral do consultório (vertical). Computador: a mesma foto, mais larga.
+           Para trocar a foto, substitua os arquivos em assets/links/ mantendo o nome e o alt abaixo. */
+        .topo { position: relative; }
+        .foto {
             position: relative;
-            isolation: isolate;
+            height: 312px;
             overflow: hidden;
-            height: 330px;
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            padding: 0 24px 4px;
+            border-radius: 0 0 38px 38px;
+            background: var(--menta-2);
+            box-shadow: 0 24px 40px -28px rgba(15, 63, 54, .6);
         }
-        .topo::after {
+        .foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
+        /* Tom verde-escuro nas bordas e no alto (vinheta), para a foto ficar mais profunda e combinar com a marca */
+        .foto::after {
             content: "";
             position: absolute;
             inset: 0;
-            z-index: -2;
-            background: url("../assets/links/topo-celular.webp") 50% 55% / cover no-repeat;
+            pointer-events: none;
+            background:
+                radial-gradient(125% 95% at 50% 42%, rgba(15, 63, 54, 0) 52%, rgba(15, 63, 54, .4) 100%),
+                linear-gradient(180deg, rgba(15, 63, 54, .26) 0%, rgba(15, 63, 54, 0) 34%, rgba(15, 63, 54, 0) 70%, rgba(15, 63, 54, .26) 100%);
         }
-        /* Esmaece a foto para o fundo claro, onde a logo fica legível */
-        .topo::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            background: linear-gradient(180deg, rgba(247, 249, 248, 0) 0%, rgba(247, 249, 248, 0) 34%, rgba(247, 249, 248, .78) 62%, var(--fundo) 86%);
+        .logo {
+            position: relative;
+            z-index: 2;
+            width: fit-content;
+            margin: -58px auto 0;
+            padding: 13px 22px 11px;
+            line-height: 0;
+            background: linear-gradient(180deg, var(--branco), var(--fundo));
+            border: 1px solid rgba(205, 235, 226, .95);
+            border-radius: 28px;
+            box-shadow: 0 1px 0 var(--branco) inset, 0 2px 4px rgba(15, 63, 54, .08), 0 20px 36px -18px rgba(15, 63, 54, .5);
         }
-        .logo { line-height: 0; }
-        .logo img { width: 196px; height: auto; }
+        .logo img { width: 164px; height: auto; }
 
         .intro {
-            margin: 14px auto 16px;
+            margin: 22px auto 18px;
             padding: 0 16px;
             text-align: center;
-            font-size: .9rem;
+            font-size: .92rem;
             font-weight: 600;
             color: var(--texto);
         }
@@ -113,7 +132,7 @@
 
         /* ---------- Cartões (os quatro caminhos, na ordem definida pelo Felipe) ---------- */
         .grade {
-            width: min(100% - 32px, 980px);
+            width: min(100% - 32px, 1000px);
             margin: 0 auto;
             display: grid;
             gap: 14px;
@@ -127,148 +146,207 @@
             justify-content: center;
             align-items: flex-start;
             gap: 8px;
-            min-height: 192px;
-            padding: 22px 20px;
+            min-height: 184px;
+            padding: 20px 20px 20px 22px;
             border-radius: var(--raio);
             box-shadow: var(--sombra);
-            transition: transform .25s ease, box-shadow .25s ease;
+            transition: transform .28s cubic-bezier(.22, .61, .36, 1), box-shadow .28s ease;
+            -webkit-tap-highlight-color: transparent;
         }
-        /* Foto à direita do cartão (definida em cada cartão por --foto) */
+        /* Foto à direita. Em vez de uma faixa cortada, ela some na cor do cartão por uma máscara suave. */
         .bn::after {
             content: "";
             position: absolute;
             top: 0;
             right: 0;
             bottom: 0;
-            width: 56%;
-            z-index: -2;
+            width: 62%;
+            z-index: -1;
             background: var(--foto) center / cover no-repeat;
-            transition: transform .5s ease;
+            -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .3) 26%, #000 62%);
+            mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .3) 26%, #000 62%);
+            transition: transform .6s cubic-bezier(.22, .61, .36, 1);
         }
-        /* Degradê da cor do cartão sobre a foto, para o texto ficar legível */
-        .bn::before { content: ""; position: absolute; inset: 0; z-index: -1; }
 
+        /* Etiqueta com ícone, em "pastilha" */
         .k {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            font-size: .62rem;
+            padding: 5px 11px 5px 9px;
+            border-radius: 99px;
+            font-size: .6rem;
             font-weight: 700;
-            letter-spacing: .18em;
+            letter-spacing: .16em;
             text-transform: uppercase;
         }
-        .k .icon { width: 1.35em; height: 1.35em; }
+        .k .icon { width: 1.3em; height: 1.3em; }
         .bn h2 {
             font-size: clamp(1.3rem, 6.2vw, 1.7rem);
             font-weight: 800;
             line-height: 1.06;
-            letter-spacing: -.01em;
+            letter-spacing: -.012em;
         }
-        .bn p { max-width: 58%; font-size: .8rem; font-weight: 500; line-height: 1.45; }
+        .bn p { max-width: 60%; font-size: .8rem; font-weight: 500; line-height: 1.45; }
         .bn p b { font-weight: 700; }
-        .traco { width: 48px; height: 3px; border-radius: 3px; background: var(--marca); }
+        .traco { width: 44px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--marca), var(--menta-2)); }
+
+        /* Botão em pílula, com filete de luz no alto e a seta que avança no hover */
         .cta {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             margin-top: 6px;
-            padding: 11px 16px;
+            padding: 11px 17px;
             border-radius: 99px;
             font-size: .66rem;
             font-weight: 700;
             letter-spacing: .08em;
             text-transform: uppercase;
-            box-shadow: 0 10px 22px -14px rgba(15, 63, 54, .7);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 10px 20px -12px rgba(0, 0, 0, .55);
+            transition: background-color .25s ease, box-shadow .25s ease;
         }
+        .cta .icon { transition: transform .25s cubic-bezier(.22, .61, .36, 1); }
 
-        /* 1 · Atendimento Clínico: verde-escuro */
-        .b1 { --foto: url("../assets/links/clinico.webp"); background: var(--verde); color: var(--branco); }
+        /* 1 · Atendimento Clínico: verde-escuro profundo, com brilho verde no canto */
+        .b1 {
+            --foto: url("../assets/links/clinico.webp");
+            color: var(--branco);
+            background:
+                radial-gradient(300px 190px at 0% 0%, rgba(22, 173, 142, .34), transparent 72%),
+                linear-gradient(135deg, var(--verde) 0%, var(--verde) 58%, var(--botao-2) 150%);
+            box-shadow: var(--sombra), 0 0 0 1px rgba(255, 255, 255, .06) inset;
+        }
         .b1::after { background-position: 50% 20%; }
-        .b1::before { background: linear-gradient(90deg, var(--verde) 40%, rgba(15, 63, 54, .82) 52%, rgba(15, 63, 54, .12) 100%); }
-        .b1 .k { color: var(--menta-2); }
+        .b1 .k { color: var(--menta-2); background: rgba(22, 173, 142, .2); }
         .b1 .cta { background: var(--branco); color: var(--verde); }
+        .b1 .cta .icon { color: var(--botao); }
 
-        /* 2 · Tratamento Ortodôntico: verde dos botões */
-        .b2 { --foto: url("../assets/links/ortodontia.webp"); background: var(--botao); color: var(--branco); }
-        .b2::before { background: linear-gradient(90deg, var(--botao) 40%, rgba(15, 122, 100, .82) 52%, rgba(15, 122, 100, .1) 100%); }
-        .b2 .k { color: var(--menta); }
+        /* 2 · Tratamento Ortodôntico: verde dos botões, mais claro no lado da foto */
+        .b2 {
+            --foto: url("../assets/links/ortodontia.webp");
+            color: var(--branco);
+            background:
+                radial-gradient(300px 190px at 0% 0%, rgba(255, 255, 255, .13), transparent 72%),
+                linear-gradient(120deg, var(--botao-2) 0%, var(--botao) 56%, var(--marca) 135%);
+            box-shadow: var(--sombra), 0 0 0 1px rgba(255, 255, 255, .08) inset;
+        }
+        .b2 .k { color: var(--menta); background: rgba(255, 255, 255, .15); }
         .b2 .cta { background: var(--branco); color: var(--verde); }
 
-        /* 3 · Método Miofuncional: menta claro. Sem foto própria ainda: leva o símbolo da marca. */
-        .b3 { --foto: url("../assets/marca/logo-icone.png"); background: var(--menta); color: var(--verde); border: 1px solid var(--menta-2); }
-        .b3::after { width: 46%; right: -6%; background-size: contain; background-position: center; opacity: .2; }
-        .b3 .k { color: var(--botao); }
+        /* 3 · Método Miofuncional: menta clara e branco, com o símbolo da marca como marca d'água
+           (ainda não há foto real para este serviço) */
+        .b3 {
+            --foto: url("../assets/marca/logo-icone.png");
+            color: var(--verde);
+            background:
+                radial-gradient(260px 180px at 100% 100%, rgba(22, 173, 142, .14), transparent 72%),
+                linear-gradient(135deg, var(--branco) 0%, var(--menta) 58%, var(--menta-2) 160%);
+            box-shadow: var(--sombra), 0 1px 0 var(--branco) inset, 0 0 0 1px rgba(205, 235, 226, .95) inset;
+        }
+        .b3::after { width: 46%; right: -4%; background-size: contain; background-position: center; opacity: .2; -webkit-mask-image: none; mask-image: none; }
+        .b3 .k { color: var(--botao); background: rgba(22, 173, 142, .14); }
         .b3 p { color: var(--texto); }
         .b3 .cta { background: var(--botao); color: var(--branco); }
 
-        /* 4 · Nossa Localização: branco */
-        .b4 { --foto: url("../assets/links/localizacao.webp"); background: var(--branco); color: var(--verde); border: 1px solid var(--menta-2); }
-        .b4::before { background: linear-gradient(90deg, var(--branco) 40%, rgba(255, 255, 255, .86) 52%, rgba(255, 255, 255, .08) 100%); }
-        .b4 .k { color: var(--botao); }
+        /* 4 · Nossa Localização: branco com a foto do consultório se desfazendo no cartão */
+        .b4 {
+            --foto: url("../assets/links/localizacao.webp");
+            color: var(--verde);
+            background: linear-gradient(135deg, var(--branco) 0%, var(--fundo) 100%);
+            box-shadow: var(--sombra), 0 1px 0 var(--branco) inset, 0 0 0 1px rgba(205, 235, 226, .95) inset;
+        }
+        .b4 .k { color: var(--botao); background: rgba(22, 173, 142, .14); }
         .b4 p { color: var(--texto); }
         .b4 .cta { background: var(--verde); color: var(--branco); }
 
         @media (hover: hover) {
-            .bn:hover { transform: translateY(-3px); box-shadow: var(--sombra-hover); }
-            .bn:hover::after { transform: scale(1.04); }
+            .bn:hover { transform: translateY(-4px); box-shadow: var(--sombra-hover); }
+            .bn:hover::after { transform: scale(1.05); }
+            .b2:hover .cta .icon { transform: translateX(3px); }
+            .b3:hover .cta, .b4:hover .cta { background-color: var(--botao-2); }
+            .b4:hover .cta { background-color: var(--botao); }
         }
+        .bn:active { transform: scale(.985); }
 
-        /* ---------- Horário ---------- */
-        .info {
-            width: min(100% - 32px, 980px);
-            margin: 30px auto 0;
-            padding-top: 24px;
-            border-top: 1px solid var(--menta-2);
-            text-align: center;
-        }
-        .info h2 { font-size: .9rem; font-weight: 700; color: var(--verde); }
-        .info p {
+        /* ---------- Horário: cartão compacto com o relógio num selo verde ---------- */
+        .info { width: min(100% - 32px, 1000px); margin: 28px auto 0; display: flex; justify-content: center; }
+        .horario {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            margin-top: 8px;
-            font-size: .84rem;
-            font-weight: 500;
-            line-height: 1.5;
-            color: var(--texto);
+            gap: 14px;
+            padding: 13px 22px 13px 14px;
+            text-align: left;
+            background: rgba(255, 255, 255, .72);
+            border: 1px solid rgba(205, 235, 226, .95);
+            border-radius: 22px;
+            box-shadow: 0 1px 0 var(--branco) inset, 0 14px 26px -20px rgba(15, 63, 54, .5);
         }
-        .info p .icon { color: var(--botao); }
+        .horario-icone {
+            flex: none;
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            color: var(--branco);
+            background: linear-gradient(135deg, var(--marca), var(--botao));
+            box-shadow: 0 8px 16px -8px rgba(15, 122, 100, .8);
+        }
+        .horario-icone .icon { width: 22px; height: 22px; }
+        .horario h2 { font-size: .64rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--botao); }
+        .horario p { margin-top: 3px; font-size: .84rem; font-weight: 600; line-height: 1.4; color: var(--verde); text-wrap: balance; }
 
-        /* ---------- Rodapé ---------- */
+        /* ---------- Rodapé: faixa verde-escura que ancora a página ---------- */
         footer {
-            padding: 30px 16px calc(30px + env(safe-area-inset-bottom));
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            margin-top: 40px;
+            padding: 30px 16px calc(28px + env(safe-area-inset-bottom));
             text-align: center;
             font-size: .72rem;
             line-height: 1.7;
-            color: var(--texto);
+            color: rgba(205, 235, 226, .8);
+            background: radial-gradient(420px 160px at 50% 0%, rgba(22, 173, 142, .3), transparent 75%), var(--verde);
+            border-radius: 32px 32px 0 0;
         }
-        footer nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; font-weight: 600; color: var(--verde); }
-        footer nav a { padding: 4px 2px; }
-        footer nav a:hover { color: var(--botao); text-decoration: underline; }
-        .registro { font-weight: 600; color: var(--tinta); }
+        footer nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-weight: 600; color: var(--menta); }
+        footer nav a { padding: 6px 2px; }
+        footer nav a:hover { color: var(--branco); text-decoration: underline; text-underline-offset: 3px; }
+        footer nav span { opacity: .5; }
+        .registro {
+            width: min(100%, 360px);
+            margin: 10px auto 0;
+            padding-top: 14px;
+            border-top: 1px solid rgba(205, 235, 226, .18);
+            font-weight: 600;
+            color: var(--menta);
+        }
         .junto { white-space: nowrap; }
+        .direitos { margin-top: 2px; }
         /* Telas muito estreitas: os dois links do rodapé ficam um em cima do outro, sem o separador sobrando */
         @media (max-width: 359px) { footer nav { flex-direction: column; gap: 0; } footer nav span { display: none; } }
+        @media (max-width: 359px) { .bn p { max-width: 64%; } }
 
-        /* ---------- Computador ---------- */
+        /* ---------- Computador (a partir de 720 px): foto larga em cartão, cartões em 2 × 2 ---------- */
         @media (min-width: 720px) {
+            .topo { width: min(100% - 48px, 1000px); margin: 24px auto 0; }
+            .foto { height: 390px; border-radius: 32px; }
+            .logo { margin-top: -74px; padding: 15px 26px 13px; }
+            .logo img { width: 214px; }
+            .intro { margin: 26px auto 22px; font-size: .98rem; }
             .grade { grid-template-columns: 1fr 1fr; gap: 18px; }
-            .bn { min-height: 232px; padding: 28px 26px; }
+            .bn { min-height: 226px; padding: 28px 26px 28px 28px; }
             .bn h2 { font-size: 1.9rem; }
-            .bn p { font-size: .86rem; }
-        }
-        /* No computador a foto fica do tamanho da grade (não amplia além do original) e com cantos arredondados */
-        @media (min-width: 900px) {
-            .topo { width: min(100% - 48px, 980px); height: 410px; margin: 24px auto 0; border-radius: 24px 24px 0 0; }
-            .topo::after { background-image: url("../assets/links/topo-computador.webp"); background-position: 50% 50%; }
-            .topo::before { background: linear-gradient(180deg, rgba(247, 249, 248, 0) 0%, rgba(247, 249, 248, 0) 40%, rgba(247, 249, 248, .8) 68%, var(--fundo) 90%); }
-            .logo img { width: 230px; }
-            .intro { margin: 18px auto 22px; font-size: .95rem; }
+            .bn p { font-size: .86rem; max-width: 58%; }
+            .info { margin-top: 34px; }
+            footer { margin-top: 48px; padding-top: 34px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .bn, .bn::after { transition: none; }
-            .bn:hover, .bn:hover::after { transform: none; }
+            .bn, .bn::after, .cta, .cta .icon { transition: none; }
+            .bn:hover, .bn:hover::after, .bn:active, .b2:hover .cta .icon { transform: none; }
         }
     </style>
 </head>
@@ -286,6 +364,12 @@
     </svg>
 
     <header class="topo">
+        <div class="foto">
+            <picture>
+                <source media="(min-width: 720px)" srcset="../assets/links/topo-computador.webp">
+                <img src="../assets/links/topo-celular.webp" width="860" height="760" fetchpriority="high" alt="Consultório da Dra. Nayane Moreno, com cadeira odontológica e paredes verde-água">
+            </picture>
+        </div>
         <h1 class="logo"><img src="../assets/marca/logo-completa.png" alt="Dra. Nayane Moreno, Cirurgiã-Dentista" width="520" height="351"></h1>
     </header>
 
@@ -331,8 +415,13 @@
 
         <!-- Horário: o mesmo do site de Ortodontia -->
         <section class="info" aria-labelledby="horario-titulo">
-            <h2 id="horario-titulo">Horário de atendimento</h2>
-            <p><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Segunda a sexta, 8h às 12h e 14h às 17h</p>
+            <div class="horario">
+                <span class="horario-icone" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
+                <div>
+                    <h2 id="horario-titulo">Horário de atendimento</h2>
+                    <p><span class="junto">Segunda a sexta,</span> <span class="junto">8h às 12h e 14h às 17h</span></p>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -341,7 +430,7 @@
             <a href="../politica-de-privacidade.html">Política de privacidade</a><span aria-hidden="true">|</span><a href="https://www.instagram.com/dranayanemoreno/" target="_blank" rel="noopener noreferrer">@dranayanemoreno</a>
         </nav>
         <p class="registro"><span class="junto">Dra. Nayane Moreno</span> · <span class="junto">Cirurgiã-Dentista</span> · <span class="junto">CRO-SE 2301</span></p>
-        <p>© <span id="ano">2026</span> Dra. Nayane Moreno. Todos os direitos reservados.</p>
+        <p class="direitos">© <span id="ano">2026</span> Dra. Nayane Moreno. Todos os direitos reservados.</p>
     </footer>
 
     <script>document.getElementById("ano").textContent = new Date().getFullYear();</script>
