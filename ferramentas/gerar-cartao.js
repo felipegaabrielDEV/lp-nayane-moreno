@@ -3,6 +3,7 @@
 // Uso, na raiz do repositório:
 //   node ferramentas/gerar-cartao.js          -> cartão 1200 x 630 com a foto da Dra. (o que está no ar)
 //   node ferramentas/gerar-cartao.js logo     -> cartão QUADRADO com a logomarca (versão guardada)
+//   node ferramentas/gerar-cartao.js bio      -> cartão 1200 x 630 da página de links da bio (consultório + logo)
 //
 // Salva em assets/compartilhar/ com a data do dia no nome. Depois:
 //   1. converta para JPG (menor e aceito por todas as redes);
@@ -16,13 +17,14 @@ const path = require("path");
 const MODELOS = {
     foto: { arquivo: "cartao-compartilhar.html", largura: 1200, altura: 630 },
     logo: { arquivo: "cartao-compartilhar-logo.html", largura: 1200, altura: 1200 },
+    bio: { arquivo: "cartao-compartilhar-bio.html", largura: 1200, altura: 630 },
 };
 
 (async () => {
     const escolha = (process.argv[2] || "foto").toLowerCase();
     const modelo = MODELOS[escolha];
     if (!modelo) {
-        console.error(`Modelo desconhecido: "${escolha}". Use "foto" ou "logo".`);
+        console.error(`Modelo desconhecido: "${escolha}". Use "foto", "logo" ou "bio".`);
         process.exit(1);
     }
 
