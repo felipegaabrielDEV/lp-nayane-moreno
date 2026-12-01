@@ -184,6 +184,8 @@ O material estratégico fica no **Google Drive**, na pasta da Dra. Nayane, e **n
 - **Avaliações do Google:** só carregam com a permissão do aviso; sem ela, um quadro com o link para o Google.
 - **Política de privacidade** (rascunho para revisão jurídica) e **página 404**.
 
+- **Dados pessoais fora do rastreamento:** `perfil_paciente` e `ec_phone_sha256` saíram do `generate_lead`; o link "Abrir o WhatsApp de novo" não guarda mais nome e telefone no endereço; `gclid`, `gbraid` e `wbraid` marcam a origem Google Ads.
+
 **Testes feitos:** 320 a 1920 px sem rolagem horizontal (com aviso e formulário abertos), teclado e foco, consentimento negado não carrega Elfsight, nome e telefone fora do `dataLayer`, nenhum erro de JavaScript.
 
 **Falta para fechar o rastreamento:** o Felipe montar as tags no GTM (o contêiner publicado está vazio, conferido em 01/12/2026) e testar no modo Visualizar, já no endereço oficial (passo a passo no Drive).
