@@ -11,8 +11,8 @@
      form_error     tentou enviar com erro
      generate_lead  envio válido            → Meta: Lead · GA4: evento principal
      click_whatsapp seguiu para o WhatsApp  → Meta: Contact
-   O nome nunca vai para o dataLayer. O telefone só embaralhado (SHA-256), para
-   as conversões otimizadas do Google Ads, e é apagado logo depois do evento.
+   Nome, telefone (nem embaralhado), perfil do paciente e convênio nunca vão
+   para o dataLayer.
 
    Origem da visita: na chegada, os parâmetros UTM são lidos e guardados na
    sessão (sessionStorage "nm_origin"; campanha, conjunto e anúncio em "nm_utm"). Se o gestor de tráfego passar links da
@@ -60,7 +60,9 @@
     try {
         const q = new URLSearchParams(location.search);
         const origem = resolverOrigem(q.get("utm_source"), q.get("utm_medium"));
-        if (origem) sessionStorage.setItem("nm_origin", origem);
+        // Clique do Google Ads sem UTM: o gclid (ou gbraid/wbraid) basta para reconhecer a origem
+        const cliqueGoogle = ["gclid", "gbraid", "wbraid"].some(nome => q.get(nome));
+        if (origem || cliqueGoogle) sessionStorage.setItem("nm_origin", origem || "google_ads");
         if (PARAMETROS_UTM.some(nome => q.get(nome))) {
             const guardado = {};
             PARAMETROS_UTM.forEach(nome => { const v = limparUtm(q.get(nome)); if (v) guardado[nome] = v; });
@@ -92,22 +94,8 @@
         return d.length === 10 || d[2] === "9";
     }
 
-    /* Conversões otimizadas do Google Ads: o telefone vai só embaralhado (SHA-256 do formato +55DDDNÚMERO),
-       calculado enquanto a pessoa digita para já estar pronto no envio. O GTM só usa com consentimento de marketing. */
-    let hashTelefone = "";
-    let telefoneDoHash = "";
-    const e164 = valor => telefoneValido(valor) ? `+55${digitos(valor)}` : "";
-    function calcularHash() {
-        const tel = e164(campos.whatsapp.value);
-        if (!tel || tel === telefoneDoHash || !(window.crypto && crypto.subtle)) return;
-        crypto.subtle.digest("SHA-256", new TextEncoder().encode(tel)).then(buffer => {
-            hashTelefone = [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, "0")).join("");
-            telefoneDoHash = tel;
-        }).catch(() => { });
-    }
     campos.whatsapp.addEventListener("input", () => {
         campos.whatsapp.value = formatarTelefone(campos.whatsapp.value);
-        calcularHash();
     });
 
     /* ---------- Validação ---------- */
@@ -212,6 +200,17 @@
         }
     });
 
+    /* Link de reserva da confirmação: o endereço leva o nome e o telefone no texto da mensagem, por isso NÃO vai
+       para o href (medidores de "clique de saída" o enviariam ao Google). Ele fica só na memória e abre no clique. */
+    let urlDaConversa = "";
+    document.getElementById("lead-sucesso-link").addEventListener("click", evento => {
+        evento.preventDefault();
+        if (!urlDaConversa) return;
+        const aba = window.open(urlDaConversa, "_blank");
+        if (aba) aba.opener = null;
+        else window.location.href = urlDaConversa;
+    });
+
     /* ---------- Envio: valida, registra e segue para o WhatsApp ---------- */
     form.addEventListener("submit", evento => {
         evento.preventDefault();
@@ -246,21 +245,14 @@
         const base = LINKS_POR_ORIGEM[origem] || (numero ? `https://wa.me/${numero}` : "https://wa.me/");
         const url = `${base}${base.includes("?") ? "&" : "?"}text=${encodeURIComponent(mensagem)}`;
 
-        // Rastreamento: só o perfil (adulto ou adolescente) e a origem da visita. Convênio (nem se tem, nem qual) NÃO vai
-        // para o dataLayer; fica só na mensagem do WhatsApp, que é conversa direta com o consultório.
-        // O nome nunca vai; o telefone só embaralhado, e é apagado do dataLayer logo depois.
-        const lead = {
+        // Rastreamento: só o formulário, o botão e a origem da visita. Nada do que a pessoa respondeu
+        // (nome, telefone, perfil do paciente, convênio) vai para o dataLayer.
+        track("generate_lead", {
             form_id: "whatsapp_lead",
             cta_position: posicaoRastreio(origemBotao),
-            perfil_paciente: respostas.paciente,
             visit_origin: origem,
             ...utmDaVisita()
-        };
-        // O telefone embaralhado só entra no evento com consentimento de marketing (e não quando a pessoa recusou).
-        const escolha = window.nmConsent && window.nmConsent.ler();
-        if (escolha && escolha.m && hashTelefone && telefoneDoHash === e164(campos.whatsapp.value)) lead.ec_phone_sha256 = hashTelefone;
-        track("generate_lead", lead);
-        if (lead.ec_phone_sha256) (window.dataLayer = window.dataLayer || []).push({ ec_phone_sha256: undefined });
+        });
         track("click_whatsapp", { cta_position: posicaoRastreio(origemBotao), link_url: base });
 
         const aba = window.open(url, "_blank");
@@ -268,12 +260,11 @@
         else window.location.href = url; // o navegador bloqueou a nova aba: abre na mesma
         form.reset();
         atualizarConvenio();   // esconde de novo as perguntas do convênio
-        hashTelefone = telefoneDoHash = "";
         Object.keys(campos).forEach(nome => marcarErro(nome, false));
 
         // Confirmação no lugar do formulário, com o link caso o WhatsApp não tenha aberto
         document.getElementById("lead-sucesso-nome").textContent = `, ${respostas.nome.split(" ")[0]}`;
-        document.getElementById("lead-sucesso-link").href = url;
+        urlDaConversa = url;
         mostrarPasso(true);
         janela.scrollTop = 0;
         document.getElementById("lead-sucesso-titulo").focus({ preventScroll: true });
