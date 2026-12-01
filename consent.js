@@ -69,7 +69,8 @@
             analytics_storage: a ? "granted" : "denied",
             ad_storage: m ? "granted" : "denied",
             ad_user_data: m ? "granted" : "denied",
-            ad_personalization: m ? "granted" : "denied"
+            // Site de saúde: a personalização de anúncios (remarketing do Google) fica sempre negada
+            ad_personalization: "denied"
         });
         window.dataLayer.push({ event: "consent_update", consent_analytics: !!a, consent_marketing: !!m, consent_externo: !!e });
         document.dispatchEvent(new CustomEvent("nm:consent", { detail: { a: !!a, m: !!m, e: !!e } }));
