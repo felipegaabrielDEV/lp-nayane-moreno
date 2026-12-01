@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Dra. Nayane Moreno · Links</title>
+    <meta name="description" content="Dra. Nayane Moreno, Cirurgiã-Dentista CRO-SE 2301, em Aracaju. Atendimento clínico, tratamento ortodôntico, método miofuncional e localização do consultório.">
+    <!-- Prévia: sem indexação até a aprovação final (mesma regra do site). -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#F7F9F8">
+
+    <!-- Compartilhamento: a mesma imagem do site de Ortodontia -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Dra. Nayane Moreno · Links">
+    <meta property="og:description" content="Atendimento clínico, tratamento ortodôntico, método miofuncional e localização do consultório em Aracaju.">
+    <meta property="og:url" content="https://dranayanemorenoortodontia.com.br/links/">
+    <meta property="og:image" content="https://dranayanemorenoortodontia.com.br/assets/compartilhar/compartilhar-20261121-v2.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Dra. Nayane Moreno, Cirurgiã-Dentista CRO-SE 2301, em Aracaju.">
+
+    <link rel="icon" href="../assets/marca/favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="../assets/links/topo-celular.webp" media="(max-width: 899px)">
+    <link rel="preload" as="image" href="../assets/links/topo-computador.webp" media="(min-width: 900px)">
+
+    <!-- ==========================================================================
+         Página de links da bio do Instagram
+         Estrutura da página de links da Vallenci (topo com foto, quatro cartões,
+         horário e rodapé), com a identidade do site de Ortodontia: mesmas cores
+         (tokens do :root, copiados de styles.css) e Montserrat.
+         Sem rastreamento e sem cookies: a origem "instagram_bio" chega ao site de
+         Ortodontia pela UTM do cartão 2. Para trocar um destino, mude só o href.
+         ========================================================================== -->
+    <style>
+        :root {
+            /* Cores oficiais do site de Ortodontia (styles.css) */
+            --marca: #16AD8E;
+            --verde: #0F3F36;
+            --botao: #0F7A64;
+            --menta: #E8F6F1;
+            --menta-2: #CDEBE2;
+            --fundo: #F7F9F8;
+            --tinta: #303B39;
+            --texto: #56615F;
+            --branco: #fff;
+            --fonte: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --raio: 20px;
+            --sombra: 0 22px 44px -28px rgba(15, 63, 54, .55);
+            --sombra-hover: 0 28px 50px -26px rgba(15, 63, 54, .6);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            min-height: 100vh;
+            font-family: var(--fonte);
+            color: var(--tinta);
+            background: linear-gradient(180deg, var(--fundo) 0, var(--fundo) 520px, var(--menta) 100%);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        a { color: inherit; text-decoration: none; }
+        :focus-visible { outline: 3px solid var(--marca); outline-offset: 3px; border-radius: 6px; }
+
+        .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+        .icon { width: 1.15em; height: 1.15em; flex: none; }
+
+        /* ---------- Topo: foto do consultório + logo ----------
+           Celular: visão geral do consultório (vertical). Computador: cadeira junto à janela.
+           Para trocar a foto, substitua os arquivos em assets/links/ mantendo o nome. */
+        .topo {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            height: 330px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0 24px 4px;
+        }
+        .topo::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            background: url("../assets/links/topo-celular.webp") 50% 55% / cover no-repeat;
+        }
+        /* Esmaece a foto para o fundo claro, onde a logo fica legível */
+        .topo::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(180deg, rgba(247, 249, 248, 0) 0%, rgba(247, 249, 248, 0) 34%, rgba(247, 249, 248, .78) 62%, var(--fundo) 86%);
+        }
+        .logo { line-height: 0; }
+        .logo img { width: 196px; height: auto; }
+
+        .intro {
+            margin: 14px auto 16px;
+            padding: 0 16px;
+            text-align: center;
+            font-size: .9rem;
+            font-weight: 600;
+            color: var(--texto);
+        }
+        .intro b { color: var(--botao); font-weight: 700; }
+
+        /* ---------- Cartões (os quatro caminhos, na ordem definida pelo Felipe) ---------- */
+        .grade {
+            width: min(100% - 32px, 980px);
+            margin: 0 auto;
+            display: grid;
+            gap: 14px;
+        }
+        .bn {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 8px;
+            min-height: 192px;
+            padding: 22px 20px;
+            border-radius: var(--raio);
+            box-shadow: var(--sombra);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        /* Foto à direita do cartão (definida em cada cartão por --foto) */
+        .bn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 56%;
+            z-index: -2;
+            background: var(--foto) center / cover no-repeat;
+            transition: transform .5s ease;
+        }
+        /* Degradê da cor do cartão sobre a foto, para o texto ficar legível */
+        .bn::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+
+        .k {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: .62rem;
+            font-weight: 700;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+        }
+        .k .icon { width: 1.35em; height: 1.35em; }
+        .bn h2 {
+            font-size: clamp(1.3rem, 6.2vw, 1.7rem);
+            font-weight: 800;
+            line-height: 1.06;
+            letter-spacing: -.01em;
+        }
+        .bn p { max-width: 58%; font-size: .8rem; font-weight: 500; line-height: 1.45; }
+        .bn p b { font-weight: 700; }
+        .traco { width: 48px; height: 3px; border-radius: 3px; background: var(--marca); }
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            padding: 11px 16px;
+            border-radius: 99px;
+            font-size: .66rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            box-shadow: 0 10px 22px -14px rgba(15, 63, 54, .7);
+        }
+
+        /* 1 · Atendimento Clínico: verde-escuro */
+        .b1 { --foto: url("../assets/links/clinico.webp"); background: var(--verde); color: var(--branco); }
+        .b1::after { background-position: 50% 20%; }
+        .b1::before { background: linear-gradient(90deg, var(--verde) 40%, rgba(15, 63, 54, .82) 52%, rgba(15, 63, 54, .12) 100%); }
+        .b1 .k { color: var(--menta-2); }
+        .b1 .cta { background: var(--branco); color: var(--verde); }
+
+        /* 2 · Tratamento Ortodôntico: verde dos botões */
+        .b2 { --foto: url("../assets/links/ortodontia.webp"); background: var(--botao); color: var(--branco); }
+        .b2::before { background: linear-gradient(90deg, var(--botao) 40%, rgba(15, 122, 100, .82) 52%, rgba(15, 122, 100, .1) 100%); }
+        .b2 .k { color: var(--menta); }
+        .b2 .cta { background: var(--branco); color: var(--verde); }
+
+        /* 3 · Método Miofuncional: menta claro. Sem foto própria ainda: leva o símbolo da marca. */
+        .b3 { --foto: url("../assets/marca/logo-icone.png"); background: var(--menta); color: var(--verde); border: 1px solid var(--menta-2); }
+        .b3::after { width: 46%; right: -6%; background-size: contain; background-position: center; opacity: .2; }
+        .b3 .k { color: var(--botao); }
+        .b3 p { color: var(--texto); }
+        .b3 .cta { background: var(--botao); color: var(--branco); }
+
+        /* 4 · Nossa Localização: branco */
+        .b4 { --foto: url("../assets/links/localizacao.webp"); background: var(--branco); color: var(--verde); border: 1px solid var(--menta-2); }
+        .b4::before { background: linear-gradient(90deg, var(--branco) 40%, rgba(255, 255, 255, .86) 52%, rgba(255, 255, 255, .08) 100%); }
+        .b4 .k { color: var(--botao); }
+        .b4 p { color: var(--texto); }
+        .b4 .cta { background: var(--verde); color: var(--branco); }
+
+        @media (hover: hover) {
+            .bn:hover { transform: translateY(-3px); box-shadow: var(--sombra-hover); }
+            .bn:hover::after { transform: scale(1.04); }
+        }
+
+        /* ---------- Horário ---------- */
+        .info {
+            width: min(100% - 32px, 980px);
+            margin: 30px auto 0;
+            padding-top: 24px;
+            border-top: 1px solid var(--menta-2);
+            text-align: center;
+        }
+        .info h2 { font-size: .9rem; font-weight: 700; color: var(--verde); }
+        .info p {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: .84rem;
+            font-weight: 500;
+            line-height: 1.5;
+            color: var(--texto);
+        }
+        .info p .icon { color: var(--botao); }
+
+        /* ---------- Rodapé ---------- */
+        footer {
+            padding: 30px 16px calc(30px + env(safe-area-inset-bottom));
+            text-align: center;
+            font-size: .72rem;
+            line-height: 1.7;
+            color: var(--texto);
+        }
+        footer nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; font-weight: 600; color: var(--verde); }
+        footer nav a { padding: 4px 2px; }
+        footer nav a:hover { color: var(--botao); text-decoration: underline; }
+        .registro { font-weight: 600; color: var(--tinta); }
+        .junto { white-space: nowrap; }
+        /* Telas muito estreitas: os dois links do rodapé ficam um em cima do outro, sem o separador sobrando */
+        @media (max-width: 359px) { footer nav { flex-direction: column; gap: 0; } footer nav span { display: none; } }
+
+        /* ---------- Computador ---------- */
+        @media (min-width: 720px) {
+            .grade { grid-template-columns: 1fr 1fr; gap: 18px; }
+            .bn { min-height: 232px; padding: 28px 26px; }
+            .bn h2 { font-size: 1.9rem; }
+            .bn p { font-size: .86rem; }
+        }
+        /* No computador a foto fica do tamanho da grade (não amplia além do original) e com cantos arredondados */
+        @media (min-width: 900px) {
+            .topo { width: min(100% - 48px, 980px); height: 410px; margin: 24px auto 0; border-radius: 24px 24px 0 0; }
+            .topo::after { background-image: url("../assets/links/topo-computador.webp"); background-position: 50% 50%; }
+            .topo::before { background: linear-gradient(180deg, rgba(247, 249, 248, 0) 0%, rgba(247, 249, 248, 0) 40%, rgba(247, 249, 248, .8) 68%, var(--fundo) 90%); }
+            .logo img { width: 230px; }
+            .intro { margin: 18px auto 22px; font-size: .95rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bn, .bn::after { transition: none; }
+            .bn:hover, .bn:hover::after { transform: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2Zm5.7 14.2c-.2.7-1.4 1.3-2 1.4-.5 0-1.1.1-1.8-.2-3.8-1.4-6.3-5.3-6.5-5.6-.1-.2-1.2-1.6-1.2-3 0-1.5.8-2.2 1-2.5.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .7.5l.9 2.2c.1.2.1.3 0 .5l-.7 1c-.1.2-.3.3-.1.6.2.3.8 1.2 1.6 2 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l1.1-1.3c.2-.3.4-.3.7-.2l2.2 1.1c.3.2.5.2.6.4.1.1.1.7-.2 1.4Z"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></g></symbol>
+        <symbol id="i-navegar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 11 21 3l-8 18-2-8-8-2Z"/></symbol>
+        <symbol id="i-prancheta" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/></g></symbol>
+        <symbol id="i-aparelho" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="6.5" height="8" rx="1.8"/><rect x="14" y="8" width="6.5" height="8" rx="1.8"/><path d="M1.5 12h21"/></g></symbol>
+        <symbol id="i-dente" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M7 4c-2.2 0-3.5 1.6-3.5 4 0 3 1.4 4.2 1.8 7 .3 2 .6 4 1.9 4s1.4-2.2 1.9-3.6c.3-.9.6-1.4 1.4-1.4s1.1.5 1.4 1.4c.5 1.4.6 3.6 1.9 3.6s1.6-2 1.9-4c.4-2.8 1.8-4 1.8-7 0-2.4-1.3-4-3.5-4-1.7 0-2.5.8-4 .8S8.7 4 7 4Z"/></symbol>
+    </svg>
+
+    <header class="topo">
+        <h1 class="logo"><img src="../assets/marca/logo-completa.png" alt="Dra. Nayane Moreno, Cirurgiã-Dentista" width="520" height="351"></h1>
+    </header>
+
+    <main>
+        <p class="intro">Como podemos te <b>ajudar hoje?</b></p>
+
+        <!-- Os quatro caminhos, nesta ordem e com estes nomes (definidos pelo Felipe). Para trocar um destino, mude só o href.
+             WhatsApp: o mesmo número do site de Ortodontia (meta whatsapp-number do index.html). -->
+        <div class="grade">
+            <!-- 1 · Atendimento Clínico → WhatsApp -->
+            <a class="bn b1" href="https://wa.me/5579999452813?text=Ol%C3%A1!%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20atendimento%20cl%C3%ADnico%20com%20a%20Dra.%20Nayane%20Moreno." target="_blank" rel="noopener noreferrer">
+                <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-dente"/></svg>Consultório</span>
+                <h2>Atendimento<br>Clínico</h2>
+                <p>Tire suas dúvidas e agende pelo <b>WhatsApp</b>.</p>
+                <span class="cta"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>Falar no WhatsApp</span>
+            </a>
+
+            <!-- 2 · Tratamento Ortodôntico → site de Ortodontia (a UTM marca a origem "instagram_bio" no formulário) -->
+            <a class="bn b2" href="../?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=links_bio">
+                <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-aparelho"/></svg>Ortodontia</span>
+                <h2>Tratamento<br>Ortodôntico</h2>
+                <p>Aparelho <b>metálico</b> e <b>de porcelana</b>, por convênio ou particular.</p>
+                <span class="cta">Conhecer o tratamento<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </a>
+
+            <!-- 3 · Método Miofuncional → WhatsApp (sem página própria por enquanto: projeto futuro) -->
+            <a class="bn b3" href="https://wa.me/5579999452813?text=Ol%C3%A1!%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20M%C3%A9todo%20Miofuncional%20com%20a%20Dra.%20Nayane%20Moreno." target="_blank" rel="noopener noreferrer">
+                <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-prancheta"/></svg>Miofuncional</span>
+                <h2>Método<br>Miofuncional</h2>
+                <p>Informações e agendamento pelo <b>WhatsApp</b>.</p>
+                <span class="cta"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>Falar no WhatsApp</span>
+            </a>
+
+            <!-- 4 · Nossa Localização → Google Maps (mesmo link do site de Ortodontia) -->
+            <a class="bn b4" href="https://www.google.com/maps/place/Dra.+Nayane+Moreno+Dentista+-+Consult%C3%B3rio+Odontol%C3%B3gico+em+Aracaju/@-10.919549,-37.0539782,17z/data=!3m1!4b1!4m6!3m5!1s0x71ab3a88184b0cb:0xc2eadc6f48c56f93!8m2!3d-10.9195543!4d-37.0513979!16s%2Fg%2F11lfg9tw98" target="_blank" rel="noopener noreferrer">
+                <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>São José · Aracaju</span>
+                <h2>Nossa<br>Localização</h2>
+                <span class="traco"></span>
+                <p>Rua Senador Rollemberg, 562, <b>São José</b>.</p>
+                <span class="cta"><svg class="icon" aria-hidden="true"><use href="#i-navegar"/></svg>Como chegar</span>
+            </a>
+        </div>
+
+        <!-- Horário: o mesmo do site de Ortodontia -->
+        <section class="info" aria-labelledby="horario-titulo">
+            <h2 id="horario-titulo">Horário de atendimento</h2>
+            <p><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Segunda a sexta, 8h às 12h e 14h às 17h</p>
+        </section>
+    </main>
+
+    <footer>
+        <nav aria-label="Links do rodapé">
+            <a href="../politica-de-privacidade.html">Política de privacidade</a><span aria-hidden="true">|</span><a href="https://www.instagram.com/dranayanemoreno/" target="_blank" rel="noopener noreferrer">@dranayanemoreno</a>
+        </nav>
+        <p class="registro"><span class="junto">Dra. Nayane Moreno</span> · <span class="junto">Cirurgiã-Dentista</span> · <span class="junto">CRO-SE 2301</span></p>
+        <p>© <span id="ano">2026</span> Dra. Nayane Moreno. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>document.getElementById("ano").textContent = new Date().getFullYear();</script>
+</body>
+
+</html>
