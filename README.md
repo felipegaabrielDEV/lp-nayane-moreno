@@ -201,13 +201,13 @@ O material estratégico fica no **Google Drive**, na pasta da Dra. Nayane, e **n
 **Os cinco caminhos, nesta ordem e com estes nomes (definidos pelo Felipe em 01/12/2026; a Mentoria entrou em seguida):**
 1. **Atendimento Clínico** → WhatsApp do consultório, com mensagem pronta
 2. **Tratamento Ortodôntico** → este site, com `utm_source=instagram&utm_medium=bio` (o formulário registra a origem `instagram_bio`)
-3. **Método Miofuncional** → WhatsApp do consultório, com mensagem pronta. É só o botão: a página da Miofuncional é um projeto futuro, que a Dra. vai iniciar
+3. **Tratamento Miofuncional** → WhatsApp do consultório, com mensagem pronta (a mensagem ainda diz "Método Miofuncional"). É só o botão: a página da Miofuncional é um projeto futuro, que a Dra. vai iniciar
 4. **Mentoria para Dentistas** → https://dranayanemoreno.com.br/ (site de Mentoria da Dra., abre em outra aba). Só título e foto: o retrato recortado da Dra. vem do próprio site de Mentoria (`assets/links/mentoria.webp`, único tamanho disponível lá, 677 × 711 px); o círculo atrás dela foi trocado do verde daquele site para o verde da marca, sem tocar na imagem dela
 5. **Nossa Localização** → o mesmo link do Google Maps deste site
 
 Abaixo, o horário (o mesmo deste site) e o rodapé com nome, Cirurgiã-Dentista, CRO-SE 2301, política de privacidade e @dranayanemoreno. Sem rastreamento e sem cookies.
 
-**Exceção registrada:** este site continua só de Ortodontia. Atendimento Clínico e Método Miofuncional aparecem **apenas como botões para o WhatsApp**, e a Mentoria **apenas como um botão para o site dela**, na página de links, por decisão do Felipe e da Dra. A mentoria continua sem página nem conteúdo neste site.
+**Exceção registrada:** este site continua só de Ortodontia. Atendimento Clínico e Tratamento Miofuncional aparecem **apenas como botões para o WhatsApp**, e a Mentoria **apenas como um botão para o site dela**, na página de links, por decisão do Felipe e da Dra. A mentoria continua sem página nem conteúdo neste site.
 
 **Testes feitos (01/12/2026):** 320 a 1920 px sem rolagem horizontal, sem erros no console, todas as imagens e a Montserrat carregando, ordem e destinos dos quatro botões conferidos, cartão 2 chegando ao site com a origem `instagram_bio`.
 
@@ -263,10 +263,10 @@ Conferência feita em 13/11/2026 contra os quatro documentos da cliente no Drive
 
 *Página de links da bio*
 - [ ] **Aprovação da prévia** pelo Felipe e pela Dra.; depois, colocar https://dranayanemorenoortodontia.com.br/links/ na bio do Instagram
-- [ ] **WhatsApp de Atendimento Clínico e de Método Miofuncional:** os dois usam o número do consultório (o mesmo deste site). Confirmar se é esse mesmo ou se algum tem outro número
+- [ ] **WhatsApp de Atendimento Clínico e de Tratamento Miofuncional:** os dois usam o número do consultório (o mesmo deste site). Confirmar se é esse mesmo ou se algum tem outro número
 - [ ] **Textos dos cartões e mensagens do WhatsApp:** primeira versão escrita sem prometer nada; a Dra. aprova
-- [ ] **Foto do Método Miofuncional:** não há foto real; o cartão usa o símbolo da logo até chegar uma
-- [ ] **Nome "Método":** o projeto usa "protocolo" no lugar de "método" até a norma do CRO-SE ser conferida. O nome foi definido pelo Felipe; confirmar com a Dra.
+- [ ] **Foto do Tratamento Miofuncional:** não há foto real; o cartão usa o símbolo da logo até chegar uma
+- [ ] **Nome da Miofuncional:** o cartão passou de "Método Miofuncional" para "Tratamento Miofuncional" a pedido (01/12/2026). Ainda aparece "método" na mensagem pronta do WhatsApp e na descrição do compartilhamento; o projeto prefere "protocolo" a "método" até a norma do CRO-SE ser conferida. Confirmar com a Dra. e o Felipe se trocam também
 - [ ] **Logo para o topo:** a atual tem 520 px; pedir a versão vetorial (mesma pendência da cor oficial, abaixo)
 
 *Com a agência*
