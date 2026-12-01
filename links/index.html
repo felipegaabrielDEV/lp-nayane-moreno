@@ -368,11 +368,8 @@
             .logo img { width: 214px; }
             .intro { margin: 26px auto 22px; font-size: .98rem; }
             .grade { grid-template-columns: 1fr 1fr; gap: 18px; }
-            /* Cinco cartões: 2 + 2 e o quinto (Localização) ocupa a largura toda, sem deixar vazio na grade */
-            .b5 { grid-column: 1 / -1; min-height: 190px; --foto: url("../assets/links/localizacao-larga.webp"); }
-            .b5::after { width: 50%; }
-            .b5 h2 br { display: none; }
-            .b5 p { max-width: 46%; }
+            /* Cinco cartões: 2 + 2 e o quinto (Localização) no tamanho de um cartão, centralizado embaixo (como na Vallenci) */
+            .b5 { grid-column: 1 / -1; justify-self: center; width: calc((100% - 18px) / 2); }
             .b4 h2 { font-size: 1.5rem; }
             .bn { min-height: 226px; padding: 28px 26px 28px 28px; }
             .bn h2 { font-size: 1.9rem; }
@@ -451,7 +448,7 @@
             <!-- 5 · Nossa Localização → Google Maps (mesmo link do site de Ortodontia) -->
             <a class="bn b5" href="https://www.google.com/maps/place/Dra.+Nayane+Moreno+Dentista+-+Consult%C3%B3rio+Odontol%C3%B3gico+em+Aracaju/@-10.919549,-37.0539782,17z/data=!3m1!4b1!4m6!3m5!1s0x71ab3a88184b0cb:0xc2eadc6f48c56f93!8m2!3d-10.9195543!4d-37.0513979!16s%2Fg%2F11lfg9tw98" target="_blank" rel="noopener noreferrer">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>São José · Aracaju</span>
-                <h2>Nossa<br> Localização</h2>
+                <h2>Nossa<br>Localização</h2>
                 <span class="traco"></span>
                 <p>Rua Senador Rollemberg, 562, <b>São José</b>.</p>
                 <span class="cta"><svg class="icon" aria-hidden="true"><use href="#i-navegar"/></svg>Como chegar</span>
