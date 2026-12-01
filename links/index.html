@@ -32,6 +32,10 @@
     <meta name="twitter:description" content="Atendimento clínico, tratamento ortodôntico, método miofuncional e localização do consultório em Aracaju.">
     <meta name="twitter:image" content="https://dranayanemorenoortodontia.com.br/assets/compartilhar/compartilhar-20261201-bio.jpg">
 
+    <!-- Animações de entrada: este mini-script só liga a marca "anim" quando dá para animar (tem IntersectionObserver e a
+         pessoa não pediu movimento reduzido). Sem a marca, nenhum elemento fica escondido: a página aparece normal. -->
+    <script>try { if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("anim"); } catch (e) { }</script>
+
     <link rel="icon" href="../assets/marca/favicon.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -378,7 +382,24 @@
             footer { margin-top: 48px; padding-top: 34px; }
         }
 
+        /* ---------- Animações de entrada (opacidade + deslocamento vertical de 12 a 22 px, ease-out) ----------
+           data-rv="N" marca o que anima; N é o atraso em ms na sequência do computador. O estado escondido só existe com
+           .anim no <html>. Ao revelar, o JS põe .rv-in: a animação usa "backwards" (mostra o ponto de partida durante o
+           atraso e, ao terminar, devolve o estilo normal), então o hover dos cartões continua funcionando. */
+        .anim [data-rv]:not(.rv-in) { opacity: 0; }
+        .rv-in { animation: entrar .7s cubic-bezier(.22, .61, .36, 1) var(--d, 0ms) backwards; }
+        @keyframes entrar {
+            from { opacity: 0; transform: translate3d(0, var(--dy, 22px), 0); }
+            to { opacity: 1; transform: none; }
+        }
+        .foto { --dy: 20px; }
+        .logo { --dy: 18px; }
+        .intro, .info { --dy: 16px; }
+        footer { --dy: 0px; } /* o rodapé só desvanece: deslocá-lo para baixo esticaria a rolagem no fim da página */
+
         @media (prefers-reduced-motion: reduce) {
+            .rv-in { animation: none; }
+            .anim [data-rv]:not(.rv-in) { opacity: 1; }
             .bn, .bn::after, .cta, .cta .icon { transition: none; }
             .bn:hover, .bn:hover::after, .bn:active, .b2:hover .cta .icon { transform: none; }
         }
@@ -399,23 +420,23 @@
     </svg>
 
     <header class="topo">
-        <div class="foto">
+        <div class="foto" data-rv="0" data-rv-topo>
             <picture>
                 <source media="(min-width: 720px)" srcset="../assets/links/topo-computador.webp">
                 <img src="../assets/links/topo-celular.webp" width="860" height="760" fetchpriority="high" alt="Consultório da Dra. Nayane Moreno, com cadeira odontológica e paredes verde-água">
             </picture>
         </div>
-        <h1 class="logo"><img src="../assets/marca/logo-completa.png" alt="Dra. Nayane Moreno, Cirurgiã-Dentista" width="520" height="351"></h1>
+        <h1 class="logo" data-rv="180" data-rv-topo><img src="../assets/marca/logo-completa.png" alt="Dra. Nayane Moreno, Cirurgiã-Dentista" width="520" height="351"></h1>
     </header>
 
     <main>
-        <p class="intro">Como podemos te <b>ajudar hoje?</b></p>
+        <p class="intro" data-rv="320" data-rv-topo>Como podemos te <b>ajudar hoje?</b></p>
 
         <!-- Os cinco caminhos, nesta ordem e com estes nomes (definidos pelo Felipe; a Mentoria entrou em 01/12/2026). Para trocar um destino, mude só o href.
              WhatsApp: o mesmo número do site de Ortodontia (meta whatsapp-number do index.html). -->
         <div class="grade">
             <!-- 1 · Atendimento Clínico → WhatsApp -->
-            <a class="bn b1" href="https://wa.me/5579999452813?text=Ol%C3%A1!%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20atendimento%20cl%C3%ADnico%20com%20a%20Dra.%20Nayane%20Moreno." target="_blank" rel="noopener noreferrer">
+            <a class="bn b1" data-rv="440" href="https://wa.me/5579999452813?text=Ol%C3%A1!%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20atendimento%20cl%C3%ADnico%20com%20a%20Dra.%20Nayane%20Moreno." target="_blank" rel="noopener noreferrer">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-dente"/></svg>Consultório</span>
                 <h2>Atendimento<br>Clínico</h2>
                 <p>Tire suas dúvidas e agende pelo <b>WhatsApp</b>.</p>
@@ -423,7 +444,7 @@
             </a>
 
             <!-- 2 · Tratamento Ortodôntico → site de Ortodontia (a UTM marca a origem "instagram_bio" no formulário) -->
-            <a class="bn b2" href="../?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=links_bio">
+            <a class="bn b2" data-rv="550" href="../?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=links_bio">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-aparelho"/></svg>Ortodontia</span>
                 <h2>Tratamento<br>Ortodôntico</h2>
                 <p>Aparelho <b>metálico</b> e <b>de porcelana</b>, por convênio ou particular.</p>
@@ -431,7 +452,7 @@
             </a>
 
             <!-- 3 · Tratamento Miofuncional → WhatsApp (sem página própria por enquanto: projeto futuro) -->
-            <a class="bn b3" href="https://wa.me/5579999452813?text=Ol%C3%A1!%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20M%C3%A9todo%20Miofuncional%20com%20a%20Dra.%20Nayane%20Moreno." target="_blank" rel="noopener noreferrer">
+            <a class="bn b3" data-rv="660" href="https://wa.me/5579999452813?text=Ol%C3%A1!%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20M%C3%A9todo%20Miofuncional%20com%20a%20Dra.%20Nayane%20Moreno." target="_blank" rel="noopener noreferrer">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-prancheta"/></svg>Miofuncional</span>
                 <h2>Tratamento<br>Miofuncional</h2>
                 <p>Informações e agendamento pelo <b>WhatsApp</b>.</p>
@@ -439,14 +460,14 @@
             </a>
 
             <!-- 4 · Mentoria para Dentistas → site de Mentoria da Dra. (abre em outra aba). Só título e foto, sem descrição. -->
-            <a class="bn b4" href="https://dranayanemoreno.com.br/" target="_blank" rel="noopener noreferrer">
+            <a class="bn b4" data-rv="770" href="https://dranayanemoreno.com.br/" target="_blank" rel="noopener noreferrer">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-capelo"/></svg>Profissionais</span>
                 <h2>Mentoria<br>para Dentistas</h2>
                 <span class="cta">Conhecer a mentoria<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
             </a>
 
             <!-- 5 · Nossa Localização → Google Maps (mesmo link do site de Ortodontia) -->
-            <a class="bn b5" href="https://www.google.com/maps/place/Dra.+Nayane+Moreno+Dentista+-+Consult%C3%B3rio+Odontol%C3%B3gico+em+Aracaju/@-10.919549,-37.0539782,17z/data=!3m1!4b1!4m6!3m5!1s0x71ab3a88184b0cb:0xc2eadc6f48c56f93!8m2!3d-10.9195543!4d-37.0513979!16s%2Fg%2F11lfg9tw98" target="_blank" rel="noopener noreferrer">
+            <a class="bn b5" data-rv="880" href="https://www.google.com/maps/place/Dra.+Nayane+Moreno+Dentista+-+Consult%C3%B3rio+Odontol%C3%B3gico+em+Aracaju/@-10.919549,-37.0539782,17z/data=!3m1!4b1!4m6!3m5!1s0x71ab3a88184b0cb:0xc2eadc6f48c56f93!8m2!3d-10.9195543!4d-37.0513979!16s%2Fg%2F11lfg9tw98" target="_blank" rel="noopener noreferrer">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>São José · Aracaju</span>
                 <h2>Nossa<br>Localização</h2>
                 <span class="traco"></span>
@@ -456,7 +477,7 @@
         </div>
 
         <!-- Horário: o mesmo do site de Ortodontia -->
-        <section class="info" aria-labelledby="horario-titulo">
+        <section class="info" data-rv="1000" aria-labelledby="horario-titulo">
             <div class="horario">
                 <span class="horario-icone" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
                 <div>
@@ -467,7 +488,7 @@
         </section>
     </main>
 
-    <footer>
+    <footer data-rv="1120">
         <nav aria-label="Links do rodapé">
             <a href="../politica-de-privacidade.html">Política de privacidade</a><span aria-hidden="true">|</span><a href="https://www.instagram.com/dranayanemoreno/" target="_blank" rel="noopener noreferrer">@dranayanemoreno</a>
         </nav>
@@ -475,7 +496,62 @@
         <p class="direitos">© <span id="ano">2026</span> Dra. Nayane Moreno. Todos os direitos reservados.</p>
     </footer>
 
-    <script>document.getElementById("ano").textContent = new Date().getFullYear();</script>
+    <script>
+        document.getElementById("ano").textContent = new Date().getFullYear();
+
+        /* Animações de entrada. Só roda se o mini-script do <head> ligou a marca "anim" (sem ela, tudo já está visível).
+           - Computador (≥ 720 px): sequência na entrada, com o atraso de cada data-rv, assim que a foto do topo carrega
+             (no máximo 900 ms de espera, para nunca segurar a página).
+           - Celular: o topo aparece na entrada; o resto é revelado quando entra na tela (IntersectionObserver, sem
+             listener de rolagem), uma única vez por elemento, com intervalo curto entre os que chegam juntos.
+           Se algo falhar, a marca é removida e a página aparece normal. */
+        (function () {
+            var raiz = document.documentElement;
+            if (!raiz.classList.contains("anim")) return;
+            try {
+                var itens = [].slice.call(document.querySelectorAll("[data-rv]"));
+                var computador = matchMedia("(min-width: 720px)").matches;
+                var mostrar = function (el, atraso) {
+                    el.style.setProperty("--d", atraso + "ms");
+                    el.classList.add("rv-in");
+                };
+                var foto = document.querySelector(".foto img");
+                var iniciou = false;
+                var iniciar = function () {
+                    if (iniciou) return;
+                    iniciou = true;
+                    itens.forEach(function (el) {
+                        var topo = el.hasAttribute("data-rv-topo");
+                        if (computador) mostrar(el, +el.getAttribute("data-rv"));
+                        else if (topo) mostrar(el, Math.round(+el.getAttribute("data-rv") * 0.7));
+                    });
+                    if (!computador) observar();
+                };
+                var observar = function () {
+                    var primeiro = true;
+                    var vigia = new IntersectionObserver(function (entradas) {
+                        var n = 0, base = primeiro ? 320 : 0; // o primeiro lote espera o topo terminar de entrar
+                        entradas.forEach(function (e) {
+                            if (!e.isIntersecting) return;
+                            vigia.unobserve(e.target);
+                            mostrar(e.target, base + Math.min(n++ * 90, 270));
+                        });
+                        primeiro = false;
+                    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+                    itens.forEach(function (el) { if (!el.hasAttribute("data-rv-topo")) vigia.observe(el); });
+                };
+                if (foto && !foto.complete) {
+                    foto.addEventListener("load", iniciar, { once: true });
+                    foto.addEventListener("error", iniciar, { once: true });
+                    setTimeout(iniciar, 900);
+                } else {
+                    requestAnimationFrame(iniciar);
+                }
+            } catch (erro) {
+                raiz.classList.remove("anim");
+            }
+        })();
+    </script>
 </body>
 
 </html>
