@@ -89,7 +89,8 @@ HTML, CSS e JavaScript puros, sem framework nem build, publicados pelo GitHub Pa
 ├── consent.js          # Aviso de cookies (LGPD) e Modo de Consentimento do Google
 ├── politica-de-privacidade.html  # noindex; responsável pelos dados: a empresa do consultório (CNPJ)
 ├── 404.html            # Página de erro, com <base href="/">
-├── docs/               # gtm-passo-a-passo.md: como montar o painel do GTM (para o gestor de tráfego)
+├── robots.txt          # Libera os rastreadores e aponta o sitemap
+├── sitemap.xml         # Só a página principal
 ├── ferramentas/        # gerar-previa-privada.py (HTML único offline) e gerar-cartao.js (imagem de compartilhamento)
 └── assets/
     ├── marca/          # Logomarca (ícone, completa e favicon)
@@ -175,16 +176,17 @@ O material estratégico fica no **Google Drive**, na pasta da Dra. Nayane, e **n
 **O que tem**
 - **Formulário antes do WhatsApp:** todo botão abre 4 perguntas do Roteiro (quem vai usar o aparelho, convênio, nome e WhatsApp). Se a pessoa marca "Sim" em convênio, aparece "Qual convênio?" (Amil, SulAmérica, Porto Seguro ou Petrobras), pedido da Dra. Nayane em 24/11/2026. O nome do convênio vai só na mensagem do WhatsApp, nunca ao rastreamento. Depois, o WhatsApp abre com a mensagem do botão e as respostas. Gaveta no celular, foco preso, `Esc` fecha, máscara de telefone com DDD, `data-clarity-mask`.
 - **Aviso de cookies:** tudo negado por padrão; escolhas de Estatística, Marketing e Avaliações do Google; "Preferências de cookies" no rodapé e na política.
-- **Google Tag Manager** (`GTM-PN2GHRMF`) com Modo de Consentimento. GA4, Meta Pixel e Clarity entram **pelo painel do GTM**, não no código: passo a passo em [`docs/gtm-passo-a-passo.md`](docs/gtm-passo-a-passo.md).
+- **Google Tag Manager** (`GTM-PN2GHRMF`) com Modo de Consentimento. GA4, Meta Pixel e Clarity entram **pelo painel do GTM**, não no código: o passo a passo fica no Drive (INTELIGÊNCIAS - META), fora deste repositório público.
 - **Eventos:** `generate_lead` (formulário enviado = **Lead**, a conversão dos botões) e `click_whatsapp` (= **Contact**), mais `form_open`, `form_start`, `form_error`, `section_view` e `consent_update`. Nome e telefone em texto aberto nunca vão ao `dataLayer`; o tipo de aparelho também não.
+- **Auditoria do rastreamento (01/12/2026):** `docs/gtm-passo-a-passo.md` saiu do site público (a cópia segue no Drive); o `generate_lead` não leva mais o convênio; campanha, conjunto e anúncio (`utm_campaign`, `utm_content`, `utm_term`) acompanham o Lead; o telefone embaralhado só entra com consentimento de marketing.
 - **Avaliações do Google:** só carregam com a permissão do aviso; sem ela, um quadro com o link para o Google.
 - **Política de privacidade** (rascunho para revisão jurídica) e **página 404**.
 
 **Testes feitos:** 320 a 1920 px sem rolagem horizontal (com aviso e formulário abertos), teclado e foco, consentimento negado não carrega Elfsight, nome e telefone fora do `dataLayer`, nenhum erro de JavaScript.
 
-**Falta para fechar o rastreamento:** o Felipe montar as tags no GTM e testar no modo Visualizar, já no endereço oficial (passo a passo em [`docs/gtm-passo-a-passo.md`](docs/gtm-passo-a-passo.md)).
+**Falta para fechar o rastreamento:** o Felipe montar as tags no GTM (o contêiner publicado está vazio, conferido em 01/12/2026) e testar no modo Visualizar, já no endereço oficial (passo a passo no Drive).
 
-**Fica para o lançamento:** criar o `sitemap.xml`, tirar o `noindex` e enviar o sitemap no Search Console.
+**Fica para o lançamento:** tirar o `noindex` e enviar o `sitemap.xml` no Search Console (o `robots.txt` e o `sitemap.xml` já existem).
 
 **Ainda fora da prévia 2:** mapa do Google incorporado no bloco do consultório.
 
@@ -225,7 +227,7 @@ Conferência feita em 13/11/2026 contra os quatro documentos da cliente no Drive
 - [x] **Códigos de rastreamento:** recebidos em 23/11/2026 (GTM, GA4, Meta Pixel e Clarity). GTM instalado no site oficial; os outros entram pelo painel do GTM
 - [x] **"Botões como lead":** resolvido. Todo botão abre o formulário, e o envio (`generate_lead`) é o Lead; o clique para o WhatsApp é Contact
 - [x] **Site aprovado pelo Felipe** em 24/11/2026. Ele disse que alinha o restante com a agência; as quatro tarefas abaixo seguem em aberto até ele confirmar
-- [ ] **Montar o painel do GTM** seguindo [`docs/gtm-passo-a-passo.md`](docs/gtm-passo-a-passo.md), já com as regras do projeto (Meta e Google Ads só com o nome do evento e o `event_id`; `utm_campaign` sem nome de tratamento; Google Signals e autoConfig do Pixel desligados), e testar no modo Visualizar na prévia 2
+- [ ] **Montar o painel do GTM** seguindo o passo a passo do Drive (INTELIGÊNCIAS - META), já com as regras do projeto (Meta e Google Ads só com o nome do evento e o `event_id`; `utm_campaign` sem nome de tratamento; Google Signals e autoConfig do Pixel desligados), e testar no modo Visualizar na prévia 2
 - [ ] **Token da Conversions API da Meta:** o guia avisa que foi compartilhado antes. Revogar e gerar outro, guardado só no servidor
 - [ ] **Google Ads:** ID e rótulo da conversão ("a definir" no guia)
 - [ ] **Tintim:** confirmar se vai usar; se sim, enviar os links por origem
