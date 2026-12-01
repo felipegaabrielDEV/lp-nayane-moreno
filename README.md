@@ -198,17 +198,20 @@ O material estratégico fica no **Google Drive**, na pasta da Dra. Nayane, e **n
 
 **Onde fica:** `links/index.html` → https://dranayanemorenoortodontia.com.br/links/ (com `noindex`). Estrutura da página de links da Vallenci, com as cores e a fonte do site de Ortodontia.
 
-**Os quatro caminhos, nesta ordem e com estes nomes (definidos pelo Felipe em 01/12/2026):**
+**Os cinco caminhos, nesta ordem e com estes nomes (definidos pelo Felipe em 01/12/2026; a Mentoria entrou em seguida):**
 1. **Atendimento Clínico** → WhatsApp do consultório, com mensagem pronta
 2. **Tratamento Ortodôntico** → este site, com `utm_source=instagram&utm_medium=bio` (o formulário registra a origem `instagram_bio`)
 3. **Método Miofuncional** → WhatsApp do consultório, com mensagem pronta. É só o botão: a página da Miofuncional é um projeto futuro, que a Dra. vai iniciar
-4. **Nossa Localização** → o mesmo link do Google Maps deste site
+4. **Mentoria para Dentistas** → https://dranayanemoreno.com.br/ (site de Mentoria da Dra., abre em outra aba). Só título e foto: o retrato recortado da Dra. vem do próprio site de Mentoria (`assets/links/mentoria.webp`, único tamanho disponível lá, 677 × 711 px); o círculo atrás dela foi trocado do verde daquele site para o verde da marca, sem tocar na imagem dela
+5. **Nossa Localização** → o mesmo link do Google Maps deste site
 
 Abaixo, o horário (o mesmo deste site) e o rodapé com nome, Cirurgiã-Dentista, CRO-SE 2301, política de privacidade e @dranayanemoreno. Sem rastreamento e sem cookies.
 
-**Exceção registrada:** este site continua só de Ortodontia. Atendimento Clínico e Método Miofuncional aparecem **apenas como botões para o WhatsApp** na página de links, por decisão do Felipe.
+**Exceção registrada:** este site continua só de Ortodontia. Atendimento Clínico e Método Miofuncional aparecem **apenas como botões para o WhatsApp**, e a Mentoria **apenas como um botão para o site dela**, na página de links, por decisão do Felipe e da Dra. A mentoria continua sem página nem conteúdo neste site.
 
 **Testes feitos (01/12/2026):** 320 a 1920 px sem rolagem horizontal, sem erros no console, todas as imagens e a Montserrat carregando, ordem e destinos dos quatro botões conferidos, cartão 2 chegando ao site com a origem `instagram_bio`.
+
+**Desktop com cinco cartões (01/12/2026):** 2 + 2 e a Localização em faixa larga embaixo, sem vazio na grade (`assets/links/localizacao-larga.webp`). A descrição do compartilhamento (og e twitter) ainda cita só os quatro serviços antigos; atualizar se o Felipe quiser a Mentoria ali.
 
 **Prévia ao compartilhar (01/12/2026):** cada URL tem as suas meta tags no próprio HTML. A bio (`/links/`) usa um cartão institucional, consultório + logo + CRO-SE 2301 (`assets/compartilhar/compartilhar-20261201-bio.jpg`, gerado por `node ferramentas/gerar-cartao.js bio`). O site de Ortodontia (`/`) continua com o cartão escolhido pela Dra. (`compartilhar-20261121-v2.jpg`). Atendimento Clínico e Método Miofuncional são botões para o WhatsApp, não têm URL própria; se um dia ganharem página, ela leva o próprio cartão. Ao trocar um cartão, salve com outro nome de arquivo (o WhatsApp guarda a prévia antiga).
 
