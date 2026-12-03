@@ -1,0 +1,9 @@
+# GitHub Pages (Jekyll): arquivos de trabalho do projeto não viram páginas do site.
+# Sem esta lista, o CLAUDE.md era publicado em /CLAUDE.html (regras internas, sem noindex),
+# e as ferramentas da agência ficavam abertas no domínio da cliente.
+# As páginas .html do site não têm front matter, então o Jekyll só as copia, sem mexer no conteúdo.
+exclude:
+  - CLAUDE.md
+  - README.md
+  - ferramentas/
+  - interno/
