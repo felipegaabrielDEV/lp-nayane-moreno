@@ -347,6 +347,75 @@ const decodifica = url => { const u = new URL(url); const p = {}; u.searchParams
         await ctx.close();
     }
 
+    // ============ 4b. Parâmetros oficiais recomendados pela Tintim (central de ajuda, 24/07/2026) ============
+    console.log("\n[4b] Parâmetros oficiais da Tintim para anúncios, já resolvidos como o Meta e o Google os entregam");
+    {
+        // Meta, "Caso 2" do artigo: utm_source={{site_source_name}}&utm_medium={{placement}}&utm_campaign={{campaign.name}}
+        //   &utm_content={{adset.name}}_{{ad.name}}&tintim_fbid={{ad.id}}_{{site_source_name}}_{{placement}}   (+ fbclid automático)
+        const meta = "?utm_source=ig&utm_medium=Instagram_Reels&utm_campaign=orto-aracaju&utm_content=conjunto-1_anuncio-a&tintim_fbid=120210000000000_ig_Instagram_Reels&fbclid=IwAR0abc";
+        // Google, sufixo do artigo: utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={adgroupid}&utm_term={keyword}&utm_id={creative}
+        const google = "?gclid=Cj0KCQ&gad_source=1&utm_source=google&utm_medium=cpc&utm_campaign=22334455&utm_content=66778899&utm_term=aparelho%20ortodontico%20aracaju&utm_id=111222333";
+        {
+            const { ctx, page, erros } = await novaPagina(browser, { consent: { a: true, m: true, e: false } });
+            await page.goto(BASE + "/index.html" + meta, { waitUntil: "load" });
+            const abertas = await enviaFormulario(page);
+            const d = decodifica(abertas[0]);
+            checa("Meta oficial: link do Meta Ads", d.base === LINK.meta_ads, d.base);
+            checa("Meta oficial: tintim_fbid chega inteiro (com _)", d.p.tintim_fbid === "120210000000000_ig_Instagram_Reels", d.p.tintim_fbid);
+            checa("Meta oficial: fbclid, utm_content e utm_campaign preservados", d.p.fbclid === "IwAR0abc" && d.p.utm_content === "conjunto-1_anuncio-a" && d.p.utm_campaign === "orto-aracaju", JSON.stringify(d.p));
+            checa("Meta oficial: sem erro de JavaScript", erros.length === 0, erros.join("|"));
+            await ctx.close();
+        }
+        {
+            const { ctx, page } = await novaPagina(browser, { consent: { a: false, m: false, e: false } });
+            await page.goto(BASE + "/index.html" + meta, { waitUntil: "load" });
+            const d = decodifica((await enviaFormulario(page))[0]);
+            checa("Meta oficial, sem consentimento: link do Meta Ads, UTMs seguem, sem tintim_fbid nem fbclid", d.base === LINK.meta_ads && d.p.utm_campaign === "orto-aracaju" && !d.p.tintim_fbid && !d.p.fbclid, JSON.stringify(d.p));
+            await ctx.close();
+        }
+        {
+            const { ctx, page, erros } = await novaPagina(browser, { consent: { a: true, m: true, e: false } });
+            await page.goto(BASE + "/index.html" + google, { waitUntil: "load" });
+            const abertas = await enviaFormulario(page);
+            const d = decodifica(abertas[0]);
+            checa("Google oficial: link do Google Ads", d.base === LINK.google_ads, d.base);
+            checa("Google oficial: gclid e gad_source preservados", d.p.gclid === "Cj0KCQ" && d.p.gad_source === "1", JSON.stringify(d.p));
+            checa("Google oficial: utm_campaign, utm_content e utm_id preservados", d.p.utm_campaign === "22334455" && d.p.utm_content === "66778899" && d.p.utm_id === "111222333", JSON.stringify(d.p));
+            checa("Google oficial: utm_term segue para a Tintim", d.p.utm_term === "aparelho ortodontico aracaju", d.p.utm_term);
+            const lead = await page.evaluate(() => window.dataLayer.find(e => e && e.event === "generate_lead"));
+            checa("Google oficial: utm_term NÃO vai para o dataLayer (revela o tratamento de interesse)", lead && !("utm_term" in lead) && lead.utm_campaign === "22334455" && lead.visit_origin === "google_ads", JSON.stringify(lead));
+            checa("nenhuma busca do paciente em lugar nenhum do dataLayer", !/aparelho ortodontico/i.test(JSON.stringify(await page.evaluate(() => window.dataLayer))));
+            checa("Google oficial: sem erro de JavaScript", erros.length === 0, erros.join("|"));
+            await ctx.close();
+        }
+        {
+            const { ctx, page } = await novaPagina(browser, { consent: null });
+            await page.goto(BASE + "/index.html?utm_source=google&utm_medium=cpc&utm_campaign=22334455&utm_content=66778899", { waitUntil: "load" });
+            const d = decodifica((await enviaFormulario(page))[0]);
+            checa("Google sem codificação automática (sem gclid): ainda é Google Ads pela UTM", d.base === LINK.google_ads, d.base);
+            await ctx.close();
+        }
+    }
+    console.log(" · Navegador que bloqueia o armazenamento (sessionStorage e localStorage com erro): a origem vale até o envio");
+    {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await ctx.newPage(); const erros = [];
+        page.on("pageerror", e => erros.push(e.message));
+        await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+        await page.addInitScript(() => {
+            window.__abertas = []; window.open = u => { window.__abertas.push(u); return { opener: null }; };
+            const quebra = () => { throw new DOMException("bloqueado", "SecurityError"); };
+            for (const nome of ["sessionStorage", "localStorage"]) Object.defineProperty(window, nome, { get: quebra, configurable: true });
+        });
+        await page.goto(BASE + "/index.html?utm_source=instagram&utm_medium=bio&utm_campaign=links_bio", { waitUntil: "load" });
+        await page.evaluate(() => { location.hash = "#duvidas"; });
+        const abertas = await enviaFormulario(page);
+        const d = decodifica(abertas[0] || "https://x/");
+        checa("armazenamento bloqueado: link da Bio do Instagram, UTMs e mensagem completa", d.base === LINK.instagram_bio && d.p.utm_source === "instagram" && /\*Nome:\* Maria Teste/.test(d.p.text || ""), abertas[0]);
+        checa("armazenamento bloqueado: sem erro de JavaScript na página", !erros.some(e => /rastreio|lead-form|Security/.test(e)), erros.join("|"));
+        await ctx.close();
+    }
+
     // ============ 5. Página de links da bio ============
     console.log("\n[5] Página de links da bio");
     const textoDe = u => decodeURIComponent(new URL(u).searchParams.get("text") || "");

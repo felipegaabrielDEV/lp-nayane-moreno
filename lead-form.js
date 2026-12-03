@@ -42,7 +42,7 @@
        direto pelo wa.me, como antes: o formulário nunca depende da Tintim para funcionar. */
     const R = window.nmRastreio;
     const origemDaVisita = () => R ? R.origem() : "direto";
-    const utmDaVisita = () => R ? R.utm() : {};
+    const utmDaVisita = () => R ? R.utmParaEventos() : {};   // sem utm_term: ver rastreio.js
 
     /* ---------- Posição do botão no rastreamento ----------
        Os botões dos aparelhos levam a mesma posição ("aparelhos"): o tipo de aparelho é tratamento de interesse e

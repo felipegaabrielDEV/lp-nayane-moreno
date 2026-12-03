@@ -49,7 +49,8 @@
         direto: "https://tintim.link/whatsapp/4016a63f-25e1-45a6-8101-f5a9374de309/8db6d8e7-8aa0-47a1-b0c6-40e0544e658d"
     };
 
-    const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+    // utm_id: o sufixo de URL final recomendado pela Tintim para o Google Ads leva utm_id={creative}
+    const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id"];
     const IDS = {
         google_ads: ["gclid", "gbraid", "wbraid", "gad_source"],
         meta_ads: ["fbclid", "tintim_fbid"]
@@ -66,14 +67,20 @@
        mandar só o texto do botão, troque para false (e ajuste a nota do formulário e a política). */
     const ENVIAR_RESPOSTAS = true;
 
-    /* ---------- Armazenamento da sessão (nunca quebra a página se estiver bloqueado) ---------- */
-    const lerTexto = chave => { try { return sessionStorage.getItem(chave); } catch (erro) { return null; } };
-    const lerJson = chave => { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (erro) { return null; } };
+    /* ---------- Armazenamento da sessão (nunca quebra a página se estiver bloqueado) ----------
+       Navegadores em modo privado restrito ou com dados do site bloqueados podem recusar o sessionStorage. Por isso tudo
+       também fica em memória: a origem continua valendo enquanto a página estiver aberta, inclusive até o envio do
+       formulário (o site é uma página só). Só a navegação entre páginas depende do sessionStorage. */
+    const memoria = {};
+    const lerTexto = chave => {
+        try { const v = sessionStorage.getItem(chave); if (v !== null) return v; } catch (erro) { }
+        return Object.prototype.hasOwnProperty.call(memoria, chave) ? memoria[chave] : null;
+    };
+    const lerJson = chave => { try { return JSON.parse(lerTexto(chave) || "null"); } catch (erro) { return null; } };
     const gravar = (chave, valor) => {
-        try {
-            if (valor === null || valor === undefined) sessionStorage.removeItem(chave);
-            else sessionStorage.setItem(chave, typeof valor === "string" ? valor : JSON.stringify(valor));
-        } catch (erro) { }
+        const texto = valor === null || valor === undefined ? null : (typeof valor === "string" ? valor : JSON.stringify(valor));
+        if (texto === null) delete memoria[chave]; else memoria[chave] = texto;
+        try { if (texto === null) sessionStorage.removeItem(chave); else sessionStorage.setItem(chave, texto); } catch (erro) { }
     };
     /* Consentimento de marketing: lido direto do aviso de cookies (localStorage "nm_consent"), assim funciona
        também na página de links, que não mostra o aviso mas compartilha a escolha feita no site. */
@@ -125,6 +132,10 @@
     /* ---------- O que o resto do site consulta ---------- */
     const origem = () => lerTexto("nm_origin") || "direto";
     const utm = () => lerJson("nm_utm") || {};
+    /* UTMs para os eventos do GTM (dataLayer): sem o utm_term. No Google Ads ele traz a busca da pessoa ({keyword}), que
+       revela o tratamento de interesse, e esse tipo de dado não vai para as ferramentas de medição (regra do projeto).
+       A Tintim, que atende o consultório, continua recebendo todos pelo link. */
+    const utmParaEventos = () => { const { utm_term, ...resto } = utm(); return resto; };
     const linkBase = o => LINKS[o || origem()] || LINKS.direto;
     function idsDaVisita() {
         const o = origem();
@@ -157,7 +168,7 @@
     }
 
     window.nmRastreio = {
-        origem, utm, linkBase, urlWhatsapp, consultaParaOSite,
+        origem, utm, utmParaEventos, linkBase, urlWhatsapp, consultaParaOSite,
         enviarRespostas: ENVIAR_RESPOSTAS
     };
 })();
