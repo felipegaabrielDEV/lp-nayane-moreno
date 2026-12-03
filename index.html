@@ -928,10 +928,12 @@
 </div>
 
 <!-- Ordem importa: eventos.js cria window.nayaneTrack; consent.js cria window.nmConsent (lido pelas avaliações
-     em script.js); script.js monta os links do WhatsApp; lead-form.js abre o formulário nos botões do WhatsApp. -->
+     em script.js); script.js monta os links do WhatsApp; rastreio.js reconhece a origem da visita e escolhe o link da
+     Tintim (precisa vir antes do lead-form.js); lead-form.js abre o formulário nos botões do WhatsApp. -->
 <script src="eventos.js?v=20261123-01" defer></script>
 <script src="consent.js?v=20261201-01" defer></script>
 <script src="script.js?v=20261123-01" defer></script>
-<script src="lead-form.js?v=20261201-02" defer></script>
+<script src="rastreio.js?v=20261203-01" defer></script>
+<script src="lead-form.js?v=20261203-01" defer></script>
 </body>
 </html>

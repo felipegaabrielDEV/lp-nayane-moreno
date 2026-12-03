@@ -14,9 +14,8 @@
    Nome, telefone (nem embaralhado), perfil do paciente e convênio nunca vão
    para o dataLayer.
 
-   Origem da visita: na chegada, os parâmetros UTM são lidos e guardados na
-   sessão (sessionStorage "nm_origin"; campanha, conjunto e anúncio em "nm_utm"). Se o gestor de tráfego passar links da
-   Tintim por origem, basta preencher LINKS_POR_ORIGEM abaixo.
+   Origem da visita e link da Tintim: ver rastreio.js. No envio, a pessoa segue para o link rastreável da Tintim
+   da origem dela (Meta Ads, Google Ads, bio do Instagram, perfil do Google ou sem origem), com a mensagem do botão.
    ========================================================================== */
 (function () {
     "use strict";
@@ -38,39 +37,12 @@
     const textoDaEscolha = nome => form.querySelector(`input[name="${nome}"]:checked`)?.nextElementSibling?.textContent.trim() || "";
     const track = (evento, params) => { if (typeof window.nayaneTrack === "function") window.nayaneTrack(evento, params); };
 
-    /* ---------- Origem da visita (UTM) ----------
-       Reconhece anúncio do Meta, Google Ads, bio do Instagram e perfil do Google. Guarda só na sessão do navegador. */
-    const LINKS_POR_ORIGEM = {
-        // Links da Tintim por origem, quando o gestor de tráfego enviar. Ex.: meta_ads: "https://tintim.link/whatsapp/…"
-    };
-    function resolverOrigem(fonte, meio) {
-        const f = (fonte || "").toLowerCase();
-        const m = (meio || "").toLowerCase();
-        if (["facebook", "fb", "instagram", "ig", "meta"].includes(f) && ["paid_social", "paid", "cpc", "ads"].includes(m)) return "meta_ads";
-        if (f === "google" && ["cpc", "paid", "ads"].includes(m)) return "google_ads";
-        if (["instagram", "ig"].includes(f) && ["organic", "organic_social", "bio", "social"].includes(m)) return "instagram_bio";
-        if (f === "google" && ["organic", "perfil", "gbp", "maps"].includes(m)) return "google_perfil";
-        return "";
-    }
-    /* Parâmetros de campanha (campanha, conjunto e anúncio), guardados na sessão do navegador para seguirem
-       junto do Lead mesmo que a pessoa navegue pela página antes de enviar. Só texto curto e limpo; chegou uma
-       visita nova com UTM, ela substitui a anterior. Não vão para a mensagem do WhatsApp. */
-    const PARAMETROS_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
-    const limparUtm = valor => (valor || "").replace(/[^\p{L}\p{N} _.:|\-\/+]/gu, "").trim().slice(0, 100);
-    try {
-        const q = new URLSearchParams(location.search);
-        const origem = resolverOrigem(q.get("utm_source"), q.get("utm_medium"));
-        // Clique do Google Ads sem UTM: o gclid (ou gbraid/wbraid) basta para reconhecer a origem
-        const cliqueGoogle = ["gclid", "gbraid", "wbraid"].some(nome => q.get(nome));
-        if (origem || cliqueGoogle) sessionStorage.setItem("nm_origin", origem || "google_ads");
-        if (PARAMETROS_UTM.some(nome => q.get(nome))) {
-            const guardado = {};
-            PARAMETROS_UTM.forEach(nome => { const v = limparUtm(q.get(nome)); if (v) guardado[nome] = v; });
-            sessionStorage.setItem("nm_utm", JSON.stringify(guardado));
-        }
-    } catch (erro) { }
-    const utmDaVisita = () => { try { return JSON.parse(sessionStorage.getItem("nm_utm") || "{}"); } catch (erro) { return {}; } };
-    const origemDaVisita = () => { try { return sessionStorage.getItem("nm_origin") || "direto"; } catch (erro) { return "direto"; } };
+    /* ---------- Origem da visita ----------
+       Reconhecida e guardada por rastreio.js (carregado antes deste arquivo). Se ele faltar, o envio segue
+       direto pelo wa.me, como antes: o formulário nunca depende da Tintim para funcionar. */
+    const R = window.nmRastreio;
+    const origemDaVisita = () => R ? R.origem() : "direto";
+    const utmDaVisita = () => R ? R.utm() : {};
 
     /* ---------- Posição do botão no rastreamento ----------
        Os botões dos aparelhos levam a mesma posição ("aparelhos"): o tipo de aparelho é tratamento de interesse e
@@ -232,8 +204,9 @@
         // Qual convênio: vai SÓ na mensagem do WhatsApp (conversa direta com o consultório), nunca para o rastreamento.
         const textoConvenio = usaConvenio() ? `Sim, ${valorDe("operadora")}` : textoDaEscolha("convenio");
         const wa = window.nmWhats || {};
-        const mensagem = [
-            wa.mensagem ? wa.mensagem(origemBotao) : "Olá! Vim pelo site e quero agendar uma avaliação de ortodontia com a Dra. Nayane Moreno.",
+        const textoDoBotao = wa.mensagem ? wa.mensagem(origemBotao) : "Olá! Vim pelo site e quero agendar uma avaliação de ortodontia com a Dra. Nayane Moreno.";
+        const mensagemCompleta = [
+            textoDoBotao,
             "",
             `*Nome:* ${respostas.nome}`,
             `*WhatsApp:* ${respostas.whatsapp}`,
@@ -241,9 +214,20 @@
             `*Convênio:* ${textoConvenio}`
         ].join("\n");
         const origem = origemDaVisita();
-        const numero = wa.numero || (document.querySelector('meta[name="whatsapp-number"]')?.content || "").replace(/\D/g, "");
-        const base = LINKS_POR_ORIGEM[origem] || (numero ? `https://wa.me/${numero}` : "https://wa.me/");
-        const url = `${base}${base.includes("?") ? "&" : "?"}text=${encodeURIComponent(mensagem)}`;
+
+        /* Destino: o link rastreável da Tintim da origem da visita (é ele que faz a conversa aparecer na origem certa
+           no painel da Tintim). Esse endereço é de terceiro; por isso, enquanto a decisão sobre enviar nome, telefone e
+           respostas por ele não for tomada (R.enviarRespostas, em rastreio.js), a mensagem leva só o texto do botão.
+           Sem rastreio.js, volta ao wa.me com a mensagem completa, o comportamento de antes. */
+        let base, url;
+        if (R) {
+            base = R.linkBase(origem);
+            url = R.urlWhatsapp(R.enviarRespostas ? mensagemCompleta : textoDoBotao);
+        } else {
+            const numero = wa.numero || (document.querySelector('meta[name="whatsapp-number"]')?.content || "").replace(/\D/g, "");
+            base = numero ? `https://wa.me/${numero}` : "https://wa.me/";
+            url = `${base}?text=${encodeURIComponent(mensagemCompleta)}`;
+        }
 
         // Rastreamento: só o formulário, o botão e a origem da visita. Nada do que a pessoa respondeu
         // (nome, telefone, perfil do paciente, convênio) vai para o dataLayer.
