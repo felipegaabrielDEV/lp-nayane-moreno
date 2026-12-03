@@ -72,12 +72,15 @@
 
     /* ---------- Validação ---------- */
     const usaConvenio = () => valorDe("convenio") === "sim";
+    // Nome sem caracteres de controle nem invisíveis (ninguém forja o código de rastreio da Tintim nem quebra a linha da
+    // mensagem). A validação usa o nome já limpo: um nome só de caracteres invisíveis não passa.
+    const limparNome = valor => valor.replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202F\u2060\uFEFF]/g, " ").trim().replace(/\s+/g, " ").slice(0, 80);   // 80 letras: cabe qualquer nome real e mantém o código da Tintim fora do nome
     const regras = {
         paciente: () => Boolean(valorDe("paciente")),
         convenio: () => Boolean(valorDe("convenio")),
         // "Qual convênio?" só vale quando aparece na tela (com "Sim")
         operadora: () => !usaConvenio() || Boolean(valorDe("operadora")),
-        nome: () => campos.nome.value.trim().length >= 2,
+        nome: () => limparNome(campos.nome.value).length >= 2,
         whatsapp: () => telefoneValido(campos.whatsapp.value)
     };
     const erroDe = nome => document.getElementById(`lead-${nome}-erro`);
@@ -196,29 +199,33 @@
         }
 
         const respostas = {
-            nome: campos.nome.value.trim().replace(/\s+/g, " "),
+            nome: limparNome(campos.nome.value),
             whatsapp: formatarTelefone(campos.whatsapp.value),
             paciente: valorDe("paciente"),
             convenio: valorDe("convenio")
         };
-        // Qual convênio: vai SÓ na mensagem do WhatsApp (conversa direta com o consultório), nunca para o rastreamento.
+        // Qual convênio: vai SÓ na mensagem do WhatsApp (pelo link da Tintim, ver rastreio.js), nunca para o dataLayer
+        // nem para as plataformas de anúncio.
         const textoConvenio = usaConvenio() ? `Sim, ${valorDe("operadora")}` : textoDaEscolha("convenio");
         const wa = window.nmWhats || {};
         const textoDoBotao = wa.mensagem ? wa.mensagem(origemBotao) : "Olá! Vim pelo site e quero agendar uma avaliação de ortodontia com a Dra. Nayane Moreno.";
+        /* Ordem das linhas: a Tintim insere um código invisível de rastreio NO MEIO do texto (na posição ceil(tamanho / 2),
+           medido em 03/12/2026, sem olhar o que há ali). Com nome e WhatsApp por último, o meio cai no texto do botão ou
+           nas perguntas de múltipla escolha, e o nome e o telefone chegam sem caractere invisível no meio (que atrapalharia
+           copiar o número ou buscar o nome). O teste ferramentas/testar-tintim.js confere isso para todos os botões. */
         const mensagemCompleta = [
             textoDoBotao,
             "",
-            `*Nome:* ${respostas.nome}`,
-            `*WhatsApp:* ${respostas.whatsapp}`,
             `*Quem vai usar o aparelho:* ${textoDaEscolha("paciente")}`,
-            `*Convênio:* ${textoConvenio}`
+            `*Convênio:* ${textoConvenio}`,
+            `*Nome:* ${respostas.nome}`,
+            `*WhatsApp:* ${respostas.whatsapp}`
         ].join("\n");
         const origem = origemDaVisita();
 
         /* Destino: o link rastreável da Tintim da origem da visita (é ele que faz a conversa aparecer na origem certa
-           no painel da Tintim). Esse endereço é de terceiro; por isso, enquanto a decisão sobre enviar nome, telefone e
-           respostas por ele não for tomada (R.enviarRespostas, em rastreio.js), a mensagem leva só o texto do botão.
-           Sem rastreio.js, volta ao wa.me com a mensagem completa, o comportamento de antes. */
+           no painel da Tintim), com a mensagem completa (R.enviarRespostas, em rastreio.js). Sem rastreio.js, volta ao
+           wa.me com a mensagem completa, o comportamento de antes. */
         let base, url;
         if (R) {
             base = R.linkBase(origem);

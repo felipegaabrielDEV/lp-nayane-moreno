@@ -141,45 +141,171 @@ const decodifica = url => { const u = new URL(url); const p = {}; u.searchParams
     }
 
     // ============ 4. Privacidade: nada de nome/telefone/respostas no link nem no dataLayer ============
-    console.log("\n[4] Privacidade e formulário");
+    console.log("\n[4] Formulário: a mensagem personalizada chega completa (Opção A) e sem dado pessoal no dataLayer");
     {
         const { ctx, page, erros } = await novaPagina(browser, { consent: { a: true, m: true, e: false } });
-        await page.goto(BASE + "/index.html?utm_source=instagram&utm_medium=bio", { waitUntil: "load" });
-        const abertas = await enviaFormulario(page, { nome: "Maria Teste", tel: "79 99999-1234", convenio: "sim", operadora: "SulAmérica" });
-        const txt = decodeURIComponent(abertas[0]);
-        checa("padrão: mensagem SEM nome", !/Maria/.test(txt), txt);
-        checa("padrão: mensagem SEM telefone", !/99999|9999-1234/.test(txt), txt);
-        checa("padrão: mensagem SEM convênio/operadora", !/Sul|Amil|Conv/i.test(txt.split("text=")[1] || ""), txt);
-        checa("padrão: mensagem leva o texto do botão", /Vim pelo site e quero agendar/.test(txt), txt);
+        await page.goto(BASE + "/index.html?utm_source=instagram&utm_medium=bio&utm_campaign=links_bio", { waitUntil: "load" });
+        const abertas = await enviaFormulario(page, { nome: "Maria Teste", tel: "79 99999-1234", paciente: "adolescente", convenio: "sim", operadora: "SulAmérica" });
+        const d = decodifica(abertas[0]);
+        const txt = d.p.text || "";
+        checa("abriu exatamente 1 WhatsApp (sem duplicar)", abertas.length === 1, JSON.stringify(abertas));
+        checa("link da Bio do Instagram", d.base === LINK.instagram_bio, d.base);
+        checa("UTMs preservadas junto das respostas", d.p.utm_source === "instagram" && d.p.utm_medium === "bio" && d.p.utm_campaign === "links_bio", JSON.stringify(d.p));
+        checa("texto do botão presente", /^Olá! Vim pelo site e quero agendar uma avaliação de ortodontia com a Dra\. Nayane Moreno\./.test(txt), txt);
+        checa("quem vai usar: adolescente", /\*Quem vai usar o aparelho:\* Meu filho ou filha \(adolescente\)/.test(txt), txt);
+        checa("convênio: Sim, SulAmérica", /\*Convênio:\* Sim, SulAmérica/.test(txt), txt);
+        checa("nome capturado", /\*Nome:\* Maria Teste\n/.test(txt), txt);
+        checa("WhatsApp capturado e formatado", /\*WhatsApp:\* \(79\) 99999-1234$/.test(txt), txt);
+        const conta = (re) => (txt.match(re) || []).length;
+        checa("cada informação aparece uma única vez (sem duplicar)", conta(/Maria Teste/g) === 1 && conta(/99999-1234/g) === 1 && conta(/SulAmérica/g) === 1 && conta(/\*Nome:\*/g) === 1, txt);
+        checa("mensagem em 6 linhas, na ordem pensada para a Tintim", txt.split("\n").length === 6 && /Quem vai usar.*\n\*Convênio.*\n\*Nome.*\n\*WhatsApp/.test(txt), JSON.stringify(txt));
+        checa("texto é o último parâmetro da URL", /[?&]text=[^&]*$/.test(abertas[0]));
         const dl = JSON.stringify(await page.evaluate(() => window.dataLayer));
         checa("dataLayer sem nome", !/Maria/.test(dl));
         checa("dataLayer sem telefone", !/99999|9999-1234/.test(dl));
         checa("dataLayer sem convênio", !/Sul|Amil/i.test(dl));
+        checa("dataLayer sem perfil do paciente (adolescente)", !/adolescente/i.test(dl));
+        const nLead = await page.evaluate(() => window.dataLayer.filter(e => e && e.event === "generate_lead").length);
+        const nClique = await page.evaluate(() => window.dataLayer.filter(e => e && e.event === "click_whatsapp").length);
+        checa("1 generate_lead e 1 click_whatsapp (sem duplicar conversão)", nLead === 1 && nClique === 1, nLead + "/" + nClique);
         const lead = await page.evaluate(() => window.dataLayer.find(e => e && e.event === "generate_lead"));
-        checa("generate_lead com visit_origin = instagram_bio", lead && lead.visit_origin === "instagram_bio", JSON.stringify(lead));
-        const clique = await page.evaluate(() => window.dataLayer.find(e => e && e.event === "click_whatsapp"));
-        checa("click_whatsapp mantém o evento", !!clique && !!clique.event_id, JSON.stringify(clique));
-        checa("eventos têm event_id", lead && !!lead.event_id);
+        checa("generate_lead leva visit_origin = instagram_bio e event_id", lead && lead.visit_origin === "instagram_bio" && !!lead.event_id, JSON.stringify(lead));
         checa("sem erro de JavaScript", erros.length === 0, erros.join(" | "));
-        // confirma que o link de reserva da confirmação só abre no clique
         const hrefReserva = await page.getAttribute("#lead-sucesso-link", "href");
-        checa("link de reserva não guarda a URL no href", hrefReserva === "#", hrefReserva);
+        checa("link de reserva não guarda a URL (nome/telefone) no href", hrefReserva === "#", hrefReserva);
         await page.evaluate(() => (window.__abertas = []));
         await page.click("#lead-sucesso-link");
         const reserva = await page.evaluate(() => window.__abertas.slice());
-        checa("link de reserva abre o link da Tintim da origem", reserva.length === 1 && decodifica(reserva[0]).base === LINK.instagram_bio, JSON.stringify(reserva));
+        checa("link de reserva reabre o MESMO endereço (mesmas respostas e origem)", reserva.length === 1 && reserva[0] === abertas[0], JSON.stringify(reserva));
         await ctx.close();
     }
-    console.log(" · Modo com respostas (ENVIAR_RESPOSTAS = true): a mensagem personalizada de antes");
+    console.log(" · Nome com caracteres especiais e telefone fixo");
     {
         const { ctx, page } = await novaPagina(browser, { consent: { a: true, m: true, e: false } });
-        await page.goto(BASE + "/index.html?utm_source=google&utm_medium=perfil", { waitUntil: "load" });
-        await page.evaluate(() => { window.nmRastreio.enviarRespostas = true; });
-        const abertas = await enviaFormulario(page, { nome: "Maria Teste", tel: "79 99999-1234", paciente: "adolescente", convenio: "sim", operadora: "Amil" });
+        await page.goto(BASE + "/index.html", { waitUntil: "load" });
+        const abertas = await enviaFormulario(page, { nome: "  João  &  Maria #1 100% d'Ávila +Silva  ", tel: "(79) 3211-4567", paciente: "adulto", convenio: "particular" });
         const d = decodifica(abertas[0]);
-        checa("link do perfil do Google", d.base === LINK.google_perfil, d.base);
-        checa("texto tem nome, WhatsApp, quem usa e convênio", /\*Nome:\* Maria Teste/.test(d.p.text) && /\*WhatsApp:\* \(79\) 99999-1234/.test(d.p.text) && /adolescente/i.test(d.p.text) && /Sim, Amil/.test(d.p.text), d.p.text);
-        checa("texto multilinha chega inteiro e codificado (sem & nem # soltos)", /^[^&#]*$/.test(abertas[0].split("text=")[1]), abertas[0]);
+        checa("nome com & # % + ' acentos chega íntegro (espaços normalizados)", /\*Nome:\* João & Maria #1 100% d'Ávila \+Silva\n/.test(d.p.text), JSON.stringify(d.p.text));
+        checa("& e # do nome não cortam a URL (texto ainda é 1 parâmetro só)", Object.keys(d.p).filter(k => k === "text").length === 1 && /\*WhatsApp:\* \(79\) 3211-4567$/.test(d.p.text), JSON.stringify(d.p));
+        checa("convênio particular", /\*Convênio:\* Não, particular/.test(d.p.text), d.p.text);
+        await ctx.close();
+    }
+    console.log(" · Nome com caracteres invisíveis/de controle é limpo (ninguém forja o código de rastreio)");
+    {
+        const { ctx, page } = await novaPagina(browser, { consent: null });
+        await page.goto(BASE + "/index.html", { waitUntil: "load" });
+        const abertas = await enviaFormulario(page, { nome: "Ana​‌⁠﻿ Paula", tel: "79 98888-7777", paciente: "adulto", convenio: "nao_sei" });
+        const txt = decodifica(abertas[0]).p.text;
+        checa("nome sem caracteres de largura zero", !/[​-‏⁠﻿]/.test(txt) && /\*Nome:\* Ana Paula\n/.test(txt), JSON.stringify(txt));
+        await ctx.close();
+    }
+    console.log(" · Nome feito só de caracteres invisíveis é recusado pela validação (não sai nome vazio na mensagem)");
+    {
+        const { ctx, page } = await novaPagina(browser, { consent: null });
+        await page.goto(BASE + "/index.html", { waitUntil: "load" });
+        const abertas = await enviaFormulario(page, { nome: "\u200B\u200B\u200B", tel: "79 98888-7777", paciente: "adulto", convenio: "particular" });
+        checa("nome invisível não abre o WhatsApp", abertas.length === 0, JSON.stringify(abertas));
+        checa("mostra o erro do nome", await page.isVisible("#lead-nome-erro"));
+        await ctx.close();
+    }
+    console.log(" · Código invisível da Tintim (posição ≈ tamanho/2, com folga de 3) nunca cai dentro do nome nem do telefone, em TODOS os botões");
+    {
+        const { ctx, page } = await novaPagina(browser, { consent: null, tamanho: { width: 1366, height: 900 } });
+        await page.goto(BASE + "/index.html", { waitUntil: "load" });
+        const botoes = await page.$$eval("[data-wa]:not(#lead-modal [data-wa])", els => [...new Set(els.map(e => e.dataset.waOrigin))]);
+        let combos = 0, dentro = [];
+        for (const origem of botoes) {
+            for (const tamanhoNome of [2, 3, 25, 60, 80, 120]) {
+                for (const paciente of ["adulto", "adolescente"]) {
+                    for (const [convenio, operadora] of [["sim", "Porto Seguro"], ["sim", "SulAmérica"], ["particular", ""], ["nao_sei", ""]]) {
+                        const nome = ("Maria Teste Silva Santos ".repeat(8)).slice(0, tamanhoNome).trim();
+                        await page.evaluate(() => (window.__abertas = []));
+                        await page.evaluate(o => document.querySelector(`[data-wa][data-wa-origin="${o}"]`).click(), origem);
+                        await page.waitForSelector("#lead-modal:not([hidden])");
+                        await page.evaluate(({ paciente, convenio, operadora, nome }) => {
+                            const marca = (n, v) => { const el = document.querySelector(`input[name=${n}][value="${v}"]`); el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); };
+                            marca("paciente", paciente); marca("convenio", convenio); if (operadora) marca("operadora", operadora);
+                            document.getElementById("lead-nome").value = nome;
+                            const t = document.getElementById("lead-whatsapp"); t.value = "79 99999-1234"; t.dispatchEvent(new Event("input", { bubbles: true }));
+                            document.getElementById("lead-form").requestSubmit();
+                        }, { paciente, convenio, operadora, nome });
+                        const aberta = await page.evaluate(() => window.__abertas.slice());
+                        const txt = decodifica(aberta[0] || "https://x/?text=").p.text || "";
+                        const ini = txt.indexOf("*Nome:* ");
+                        const nIni = ini + 8, nFim = txt.indexOf("\n", nIni);
+                        if (nFim - nIni > 80) dentro.push(`${origem}/${tamanhoNome}: nome enviado com ${nFim - nIni} letras (limite 80)`);
+                        const tIni = txt.indexOf("*WhatsApp:* ") + 12, tFim = txt.length;
+                        const pos = Math.ceil(txt.length / 2);   // onde a Tintim insere o código (medido em 03/12/2026)
+                        const FOLGA = 3;   // na Tintim real a posição variou 1 caractere da previsão (acentos); a folga cobre isso
+                        const dentroNome = pos + FOLGA > nIni && pos - FOLGA < nFim, dentroTel = pos + FOLGA > tIni && pos - FOLGA < tFim;
+                        combos++;
+                        if (aberta.length !== 1 || ini < 0 || dentroNome || dentroTel) dentro.push(`${origem}/${tamanhoNome}/${paciente}/${convenio}${operadora}: abertas=${aberta.length} pos=${pos} nome=[${nIni},${nFim}] tel=[${tIni},${tFim}]`);
+                        await page.evaluate(() => document.querySelector("[data-lead-fechar]").click());
+                    }
+                }
+            }
+        }
+        checa(`${combos} combinações (${botoes.length} botões × nomes de 2 a 120 letras (o campo limita a 80) × perfis × convênios): 1 envio cada e o código nunca cai no nome nem no telefone`, dentro.length === 0, (() => { const g = {}; dentro.forEach(x => { const [o, n] = x.split(":")[0].split("/"); const k = o + " (nome de " + n + ")"; g[k] = (g[k] || 0) + 1; }); return JSON.stringify(g); })());
+        await ctx.close();
+    }
+    console.log(" · Celular de verdade (iPhone 13 emulado, toque): fluxo completo");
+    {
+        const { devices } = require("playwright");
+        const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+        const page = await ctx.newPage(); const erros = [];
+        page.on("pageerror", e => erros.push(e.message));
+        page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|ERR_/.test(m.text())) erros.push(m.text()); });
+        await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+        await page.addInitScript(() => { window.__abertas = []; window.open = u => { window.__abertas.push(u); return { opener: null }; }; });
+        await page.goto(BASE + "/index.html?gclid=MOVEL1&utm_source=google-ads&utm_medium=trafego-pago&utm_campaign=orto", { waitUntil: "load" });
+        await page.evaluate(() => localStorage.setItem("nm_consent", JSON.stringify({ v: 1, a: true, m: true, e: false })));
+        await page.goto(BASE + "/index.html?gclid=MOVEL1&gad_source=1&utm_source=google-ads&utm_medium=trafego-pago&utm_campaign=orto", { waitUntil: "load" });
+        await page.tap('[data-wa][data-wa-origin="hero"]');
+        await page.waitForSelector("#lead-modal:not([hidden])");
+        await page.tap("label.lead-escolha:has(input[name=paciente][value=adulto])");
+        await page.tap("label.lead-escolha:has(input[name=convenio][value=sim])");
+        await page.tap("label.lead-escolha:has(input[name=operadora][value=Amil])");
+        await page.tap("#lead-nome"); await page.keyboard.type("Carla Fictícia");
+        await page.tap("#lead-whatsapp"); await page.keyboard.type("79988776655");
+        const tamFonte = await page.$$eval("#lead-nome, #lead-whatsapp", els => els.map(e => parseFloat(getComputedStyle(e).fontSize)));
+        checa("campos com 16 px ou mais (iOS não dá zoom ao focar)", tamFonte.every(f => f >= 16), tamFonte.join(","));
+        await page.tap(".lead-enviar[type=submit]");
+        const abertas = await page.evaluate(() => window.__abertas.slice());
+        const d = decodifica(abertas[0] || "https://x/");
+        checa("celular: 1 envio, link do Google Ads", abertas.length === 1 && d.base === LINK.google_ads, d.base);
+        checa("celular: gclid e UTMs preservados", d.p.gclid === "MOVEL1" && d.p.gad_source === "1" && d.p.utm_campaign === "orto", JSON.stringify(d.p));
+        checa("celular: nome, WhatsApp e convênio completos", /\*Nome:\* Carla Fictícia\n/.test(d.p.text) && /\*WhatsApp:\* \(79\) 98877-6655$/.test(d.p.text) && /\*Convênio:\* Sim, Amil/.test(d.p.text), d.p.text);
+        const rolagem = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+        checa("celular: sem rolagem horizontal", rolagem);
+        checa("celular: sem erro no console", erros.length === 0, erros.join(" | "));
+        await ctx.close();
+    }
+    console.log(" · Pop-up bloqueado: o envio segue na mesma aba, sem perder a mensagem");
+    {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await ctx.newPage(); const pedidos = [];
+        await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => { pedidos.push(route.request().url()); route.abort(); });
+        await page.addInitScript(() => { window.open = () => null; });
+        await page.goto(BASE + "/index.html?utm_source=google&utm_medium=perfil", { waitUntil: "load" });
+        await page.click('[data-wa][data-wa-origin="hero"]');
+        await page.waitForSelector("#lead-modal:not([hidden])");
+        await page.check("input[name=paciente][value=adulto]", { force: true });
+        await page.check("input[name=convenio][value=particular]", { force: true });
+        await page.fill("#lead-nome", "Teste Bloqueio"); await page.fill("#lead-whatsapp", "79 99999-0000");
+        await page.click(".lead-enviar[type=submit]");
+        await page.waitForTimeout(600);
+        const alvo = pedidos.find(u => /tintim\.link/.test(u));
+        checa("navegou para o link da Tintim do perfil do Google, com a mensagem", !!alvo && alvo.startsWith(LINK.google_perfil) && /Teste%20Bloqueio/.test(alvo), alvo);
+        await ctx.close();
+    }
+    console.log(" · Modo só com o texto do botão (ENVIAR_RESPOSTAS = false) continua funcionando, para o caso de reverter");
+    {
+        const { ctx, page } = await novaPagina(browser, { consent: { a: true, m: true, e: false } });
+        await page.goto(BASE + "/index.html?utm_source=instagram&utm_medium=bio", { waitUntil: "load" });
+        await page.evaluate(() => { window.nmRastreio.enviarRespostas = false; });
+        const abertas = await enviaFormulario(page, { nome: "Maria Teste", tel: "79 99999-1234" });
+        const txt = decodeURIComponent(abertas[0]);
+        checa("com a chave em false a mensagem não leva nome nem telefone", !/Maria|99999/.test(txt) && /Vim pelo site e quero agendar/.test(txt), txt);
         await ctx.close();
     }
     console.log(" · Validação do formulário continua barrando campos vazios");

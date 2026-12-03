@@ -32,7 +32,8 @@
    - O que vai ao link da Tintim: a origem (campanha, conjunto, anúncio) e, só com consentimento de marketing, o
      identificador do clique do anúncio. Cada identificador só segue para o link da sua própria origem: o fbclid
      nunca vai num contato da bio, senão a Tintim o contaria como Meta Ads.
-   - Nome, telefone e respostas do formulário: ver ENVIAR_RESPOSTAS abaixo.
+   - Nome, telefone e respostas do formulário: seguem na mensagem pelo link da Tintim (ver ENVIAR_RESPOSTAS abaixo e a
+     política de privacidade). Nunca vão para o dataLayer nem para as plataformas de anúncio.
    ========================================================================== */
 (function () {
     "use strict";
@@ -57,12 +58,13 @@
     const FONTE_META = ["facebook", "fb", "instagram", "ig", "meta", "an", "msg", "audience_network", "messenger"];
     const FONTE_GOOGLE_ADS = ["google", "google-ads", "google_ads", "googleads"];
 
-    /* ---------- Nome e telefone na mensagem: DECISÃO PENDENTE (Felipe e Dra. Nayane) ----------
-       O link da Tintim é um endereço de terceiro. O documento do Felipe diz para NÃO mandar nome, telefone,
-       convênio nem respostas do formulário em URLs de terceiros. Por isso, enquanto ninguém autorizar, a mensagem
-       que segue pelo link da Tintim leva só o texto do botão. Para voltar a levar nome, telefone e respostas
-       (a mensagem personalizada de antes), troque para true: é a única linha a mudar. */
-    const ENVIAR_RESPOSTAS = false;
+    /* ---------- Nome, telefone e respostas na mensagem (decidido em 03/12/2026: Opção A) ----------
+       A mensagem que segue pelo link da Tintim leva o texto do botão + as respostas do formulário (quem vai usar o
+       aparelho, convênio, nome e WhatsApp), para o consultório já receber o necessário para dar continuidade ao
+       atendimento. O link da Tintim é um endereço de terceiro e foi comprovado que o texto passa por ele (a Tintim
+       insere o código de rastreio nele); por isso a política de privacidade descreve esse caminho. Para voltar a
+       mandar só o texto do botão, troque para false (e ajuste a nota do formulário e a política). */
+    const ENVIAR_RESPOSTAS = true;
 
     /* ---------- Armazenamento da sessão (nunca quebra a página se estiver bloqueado) ---------- */
     const lerTexto = chave => { try { return sessionStorage.getItem(chave); } catch (erro) { return null; } };
