@@ -49,8 +49,11 @@
          horário e rodapé), com a identidade do site de Ortodontia: mesmas cores
          (tokens do :root, copiados de styles.css) e Montserrat. Só variações tonais
          dessas cores (transparências e degradês); nenhuma cor nova.
-         Sem rastreamento e sem cookies: a origem "instagram_bio" chega ao site de
-         Ortodontia pela UTM do cartão 2. Para trocar um destino, mude só o href.
+         Sem cookies. A origem da visita (bio do Instagram, perfil do Google ou direto) vem da URL, é lida por
+         ../rastreio.js e usada em dois lugares: os cartões de WhatsApp (1 e 3) abrem o link da Tintim daquela
+         origem, e o cartão 2 repassa a origem ao site de Ortodontia. Sem JavaScript, os cartões 1 e 3 usam o link
+         "origem não identificada" da Tintim e o cartão 2 vai ao site sem origem.
+         Para trocar um destino, mude só o href (os links da Tintim ficam em ../rastreio.js).
          ========================================================================== -->
     <style>
         :root {
@@ -435,16 +438,16 @@
         <!-- Os cinco caminhos, nesta ordem e com estes nomes (definidos pelo Felipe; a Mentoria entrou em 01/12/2026). Para trocar um destino, mude só o href.
              WhatsApp: o mesmo número do site de Ortodontia (meta whatsapp-number do index.html). -->
         <div class="grade">
-            <!-- 1 · Atendimento Clínico → WhatsApp -->
-            <a class="bn b1" data-rv="440" href="https://wa.me/5579999452813?text=Ol%C3%A1!%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20atendimento%20cl%C3%ADnico%20com%20a%20Dra.%20Nayane%20Moreno." target="_blank" rel="noopener noreferrer">
+            <!-- 1 · Atendimento Clínico → WhatsApp pelo link rastreável da Tintim (a mensagem diz de onde a pessoa veio: Instagram, Google ou site) -->
+            <a class="bn b1" data-rv="440" href="https://tintim.link/whatsapp/4016a63f-25e1-45a6-8101-f5a9374de309/8db6d8e7-8aa0-47a1-b0c6-40e0544e658d?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20atendimento%20cl%C3%ADnico%20com%20a%20Dra.%20Nayane%20Moreno." data-tintim-texto="Olá! Vim {canal} e gostaria de informações sobre o atendimento clínico com a Dra. Nayane Moreno." target="_blank" rel="noopener noreferrer">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-dente"/></svg>Consultório</span>
                 <h2>Atendimento<br>Clínico</h2>
                 <p>Tire suas dúvidas e agende pelo <b>WhatsApp</b>.</p>
                 <span class="cta"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>Falar no WhatsApp</span>
             </a>
 
-            <!-- 2 · Tratamento Ortodôntico → site de Ortodontia (a UTM marca a origem "instagram_bio" no formulário) -->
-            <a class="bn b2" data-rv="550" href="../?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=links_bio">
+            <!-- 2 · Tratamento Ortodôntico → site de Ortodontia (repassa as UTMs da visita; quem veio da bio chega ao site como "instagram_bio") -->
+            <a class="bn b2" data-rv="550" data-repassa-origem href="../">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-aparelho"/></svg>Ortodontia</span>
                 <h2>Tratamento<br>Ortodôntico</h2>
                 <p>Aparelho <b>metálico</b> e <b>de porcelana</b>, por convênio ou particular.</p>
@@ -452,7 +455,7 @@
             </a>
 
             <!-- 3 · Tratamento Miofuncional → WhatsApp (sem página própria por enquanto: projeto futuro) -->
-            <a class="bn b3" data-rv="660" href="https://wa.me/5579999452813?text=Ol%C3%A1!%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20M%C3%A9todo%20Miofuncional%20com%20a%20Dra.%20Nayane%20Moreno." target="_blank" rel="noopener noreferrer">
+            <a class="bn b3" data-rv="660" href="https://tintim.link/whatsapp/4016a63f-25e1-45a6-8101-f5a9374de309/8db6d8e7-8aa0-47a1-b0c6-40e0544e658d?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20M%C3%A9todo%20Miofuncional%20com%20a%20Dra.%20Nayane%20Moreno." data-tintim-texto="Olá! Vim {canal} e gostaria de informações sobre o Método Miofuncional com a Dra. Nayane Moreno." target="_blank" rel="noopener noreferrer">
                 <span class="k"><svg class="icon" aria-hidden="true"><use href="#i-prancheta"/></svg>Miofuncional</span>
                 <h2>Tratamento<br>Miofuncional</h2>
                 <p>Informações e agendamento pelo <b>WhatsApp</b>.</p>
@@ -496,8 +499,24 @@
         <p class="direitos">© <span id="ano">2026</span> Dra. Nayane Moreno. Todos os direitos reservados.</p>
     </footer>
 
+    <script src="../rastreio.js?v=20261203-01"></script>
     <script>
         document.getElementById("ano").textContent = new Date().getFullYear();
+
+        /* Origem da visita (rastreio.js): escolhe o link da Tintim dos cartões de WhatsApp e repassa a origem ao site.
+           Se o rastreio.js não carregar, os links do HTML continuam valendo (origem "não identificada" na Tintim). */
+        (function () {
+            var R = window.nmRastreio;
+            if (!R) return;
+            var origem = R.origem();
+            var canal = origem === "instagram_bio" ? "pelo Instagram" : origem === "google_perfil" ? "pelo Google" : "pelo site";
+            [].forEach.call(document.querySelectorAll("[data-tintim-texto]"), function (a) {
+                a.href = R.urlWhatsapp(a.getAttribute("data-tintim-texto").replace("{canal}", canal));
+            });
+            var site = document.querySelector("[data-repassa-origem]");
+            var consulta = R.consultaParaOSite();
+            if (site && consulta) site.href = "../?" + consulta;
+        })();
 
         /* Animações de entrada. Só roda se o mini-script do <head> ligou a marca "anim" (sem ela, tudo já está visível).
            - Computador (≥ 720 px): sequência na entrada, com o atraso de cada data-rv, assim que a foto do topo carrega

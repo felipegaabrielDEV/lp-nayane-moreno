@@ -84,14 +84,15 @@ HTML, CSS e JavaScript puros, sem framework nem build, publicados pelo GitHub Pa
 ├── styles.css          # Identidade, layout responsivo e animações (tokens no :root)
 ├── script.js           # Menu, WhatsApp, FAQ, galerias, visualização ampliada e revelar ao rolar
 ├── CNAME               # Domínio personalizado do GitHub Pages
-├── lead-form.js        # Formulário antes do WhatsApp e origem da visita (UTM)
+├── lead-form.js        # Formulário antes do WhatsApp
+├── rastreio.js         # Origem da visita (Meta, Google Ads, bio, perfil, direto) e links rastreáveis da Tintim
 ├── eventos.js          # Eventos para o Google Tag Manager (window.nayaneTrack)
 ├── consent.js          # Aviso de cookies (LGPD) e Modo de Consentimento do Google
 ├── politica-de-privacidade.html  # noindex; responsável pelos dados: a empresa do consultório (CNPJ)
 ├── 404.html            # Página de erro, com <base href="/">
 ├── robots.txt          # Libera os rastreadores e aponta o sitemap
 ├── sitemap.xml         # Só a página principal
-├── links/              # Página de links da bio do Instagram (index.html, CSS embutido, sem rastreamento)
+├── links/              # Página de links da bio do Instagram (index.html, CSS embutido, sem cookies)
 ├── ferramentas/        # gerar-previa-privada.py (HTML único offline) e gerar-cartao.js (imagem de compartilhamento)
 └── assets/
     ├── marca/          # Logomarca (ícone, completa e favicon)
@@ -201,13 +202,13 @@ O material estratégico fica no **Google Drive**, na pasta da Dra. Nayane, e **n
 **Onde fica:** `links/index.html` → https://dranayanemorenoortodontia.com.br/links/ (com `noindex`). Estrutura da página de links da Vallenci, com as cores e a fonte do site de Ortodontia.
 
 **Os cinco caminhos, nesta ordem e com estes nomes (definidos pelo Felipe em 01/12/2026; a Mentoria entrou em seguida):**
-1. **Atendimento Clínico** → WhatsApp do consultório, com mensagem pronta
-2. **Tratamento Ortodôntico** → este site, com `utm_source=instagram&utm_medium=bio` (o formulário registra a origem `instagram_bio`)
-3. **Tratamento Miofuncional** → WhatsApp do consultório, com mensagem pronta (a mensagem ainda diz "Método Miofuncional"). É só o botão: a página da Miofuncional é um projeto futuro, que a Dra. vai iniciar
+1. **Atendimento Clínico** → WhatsApp do consultório pelo **link rastreável da Tintim** da origem da visita, com mensagem pronta
+2. **Tratamento Ortodôntico** → este site, repassando as UTMs da visita (quem veio da bio chega com `utm_source=instagram&utm_medium=bio` e o formulário registra `instagram_bio`; quem veio do perfil do Google chega como `google_perfil`; quem abriu a página direto chega sem origem)
+3. **Tratamento Miofuncional** → WhatsApp do consultório pelo link rastreável da Tintim, com mensagem pronta (a mensagem ainda diz "Método Miofuncional"). É só o botão: a página da Miofuncional é um projeto futuro, que a Dra. vai iniciar
 4. **Mentoria para Dentistas** → https://dranayanemoreno.com.br/ (site de Mentoria da Dra., abre em outra aba). Só título e foto: o retrato recortado da Dra. vem do próprio site de Mentoria (`assets/links/mentoria.webp`, único tamanho disponível lá, 677 × 711 px); o círculo atrás dela foi trocado do verde daquele site para o verde da marca, sem tocar na imagem dela
 5. **Nossa Localização** → o mesmo link do Google Maps deste site
 
-Abaixo, o horário (o mesmo deste site) e o rodapé com nome, Cirurgiã-Dentista, CRO-SE 2301, política de privacidade e @dranayanemoreno. Sem rastreamento e sem cookies.
+Abaixo, o horário (o mesmo deste site) e o rodapé com nome, Cirurgiã-Dentista, CRO-SE 2301, política de privacidade e @dranayanemoreno. Sem cookies; a origem da visita vem da URL (`rastreio.js`).
 
 **Exceção registrada:** este site continua só de Ortodontia. Atendimento Clínico e Tratamento Miofuncional aparecem **apenas como botões para o WhatsApp**, e a Mentoria **apenas como um botão para o site dela**, na página de links, por decisão do Felipe e da Dra. A mentoria continua sem página nem conteúdo neste site.
 
@@ -220,6 +221,34 @@ Abaixo, o horário (o mesmo deste site) e o rodapé com nome, Cirurgiã-Dentista
 **Prévia ao compartilhar (01/12/2026):** cada URL tem as suas meta tags no próprio HTML. A bio (`/links/`) usa um cartão institucional, consultório + logo + CRO-SE 2301 (`assets/compartilhar/compartilhar-20261201-bio.jpg`, gerado por `node ferramentas/gerar-cartao.js bio`). O site de Ortodontia (`/`) continua com o cartão escolhido pela Dra. (`compartilhar-20261121-v2.jpg`). Atendimento Clínico e Método Miofuncional são botões para o WhatsApp, não têm URL própria; se um dia ganharem página, ela leva o próprio cartão. Ao trocar um cartão, salve com outro nome de arquivo (o WhatsApp guarda a prévia antiga).
 
 **Refinamento visual (01/12/2026):** só o visual mudou, sem tocar em texto, destino ou ordem. Fundo em degradê de menta com manchas de luz verde (só CSS), foto do consultório em cartão arredondado com a logo numa placa que invade a foto, fotos dos cartões fundidas ao fundo por máscara, sombras em camadas, horário em cartão com selo de relógio e rodapé em faixa verde-escura. Só tons das cores oficiais do site. A foto do topo agora é uma `<img>` com texto alternativo.
+
+---
+
+## 🔎 Rastreio de origem com a Tintim (03/12/2026, na branch de trabalho; ainda não publicado no formulário do site)
+
+**O problema:** com o site, o formulário abria o WhatsApp por `wa.me`, e a Tintim só rastreia conversas que passam por um link `tintim.link`. A origem se perdia. Os botões de WhatsApp da página de links também iam direto por `wa.me`.
+
+**O que foi feito:** `rastreio.js` (carregado no site e na página de links) reconhece a origem da visita, guarda na sessão (`sessionStorage`: `nm_origin`, `nm_utm`, `nm_ids`) e, na hora de ir ao WhatsApp, usa o link da Tintim daquela origem. O `lead-form.js` e a página de links só pedem o endereço final a ele.
+
+| Origem | Como é reconhecida (por prioridade) | Link da Tintim |
+|---|---|---|
+| Google Ads | `gclid`, `gbraid` ou `wbraid`; ou fonte Google + mídia paga | Google Ads — Ortodontia |
+| Meta Ads | `tintim_fbid`; ou fonte do Meta (`fb`, `ig`, `an`, `msg`…) + mídia paga ou `fbclid` | Meta Ads — Ortodontia |
+| Bio do Instagram | `utm_source=instagram` + `utm_medium=bio` | Instagram — Bio |
+| Perfil do Google | `utm_source=google` + `utm_medium=perfil` | Perfil do Google |
+| Sem origem | nenhuma das anteriores (inclui `fbclid` sozinho, que não prova anúncio) | Site — Origem não identificada |
+
+- Visita nova com algum sinal substitui a anterior; navegar pelo site mantém a origem.
+- Identificadores de clique (`gclid`, `fbclid`, `tintim_fbid`…) só são guardados e enviados **com o consentimento de marketing** e só seguem para o link da própria origem (o `fbclid` nunca vai num contato da bio, senão a Tintim o contaria como Meta Ads). Sem consentimento, o link certo continua sendo usado, só sem o identificador.
+- **O pixel da Tintim não foi instalado**, de propósito: o script (`s.tintim.app/static/core/tintim-1.0.js`, lido em 03/12/2026) não envia nada à Tintim; ele grava cookies `tt_*` sem checar o aviso de cookies e só age em `<a>` com `tintim.link` que já existia na página, navegando na mesma aba. O nosso envio abre o link por JavaScript, que ele não enxerga. `rastreio.js` faz o mesmo serviço respeitando o consentimento.
+- Os eventos do GTM (`generate_lead`, `click_whatsapp`) continuam iguais, sem dado pessoal. Nada novo vai para Meta ou Google. Não ligar a integração de eventos da Tintim com Meta/Google enquanto a conversão for contada pelo site.
+- Se o `rastreio.js` não carregar, o formulário volta ao `wa.me` com a mensagem completa (nunca deixa de enviar).
+
+**Verificado na Tintim em 03/12/2026 (3 requisições de teste ao link "origem não identificada", sem seguir o redirecionamento):** o link responde 302 para `api.whatsapp.com` no número do consultório; o `?text=` é respeitado e o texto volta idêntico, também com várias linhas, acentos e asteriscos; a Tintim insere no meio do texto um código invisível (cerca de 260 caracteres de largura zero) e não repassa UTM nem `gclid` ao WhatsApp; o endereço da Tintim grava um cookie próprio (`session`).
+
+**DECISÃO PENDENTE (Felipe e Dra. Nayane): nome, telefone e respostas na mensagem.** O documento do Felipe pede para manter a mensagem personalizada **e** não enviar nome, telefone, convênio nem respostas "em URLs de terceiros". O link da Tintim é um endereço de terceiro, e foi comprovado que o texto passa por ele. Por isso a chave `ENVIAR_RESPOSTAS` (em `rastreio.js`) está em `false`: a mensagem leva só o texto do botão. Para voltar à mensagem personalizada de antes, mudar para `true` (uma linha); nesse caso revisar o item "Tintim" da política de privacidade e a nota do formulário. Enquanto estiver em `false`, a nota do formulário ("Suas respostas vão só para a conversa com o consultório") precisa ser ajustada.
+
+**Testes:** 131 verificações automáticas (`node ferramentas/testar-tintim.js`, com o site servido em `http://127.0.0.1:8123`) e 24 combinações de página x largura (320 a 1920 px) sem rolagem horizontal e sem erro de JavaScript. Falta o teste de ponta a ponta no painel da Tintim (ver pendências).
 
 ---
 
@@ -261,7 +290,13 @@ Conferência feita em 13/11/2026 contra os quatro documentos da cliente no Drive
 - [ ] **Montar o painel do GTM** seguindo o passo a passo do Drive (INTELIGÊNCIAS - META), já com as regras do projeto (Meta e Google Ads só com o nome do evento e o `event_id`; `utm_campaign` sem nome de tratamento; Google Signals e autoConfig do Pixel desligados), e testar no modo Visualizar na prévia 2
 - [ ] **Token da Conversions API da Meta:** o guia avisa que foi compartilhado antes. Revogar e gerar outro, guardado só no servidor
 - [ ] **Google Ads:** ID e rótulo da conversão ("a definir" no guia)
-- [ ] **Tintim:** confirmar se vai usar; se sim, enviar os links por origem
+- [x] **Tintim, links por origem:** recebidos do Felipe e aplicados em `rastreio.js` (03/12/2026)
+- [ ] **Tintim, decisão sobre nome, telefone e respostas na mensagem** (Felipe e Dra. Nayane): ver "Rastreio de origem com a Tintim". Até lá, o formulário do site fica na branch de trabalho
+- [ ] **Tintim, teste de ponta a ponta:** o Felipe conferir no painel (Conversas > detalhes > "Parâmetros da URL") uma conversa de teste de cada canal e que o nome do link aparece certo
+- [ ] **Meta Ads:** conferir o parâmetro de URL do anúncio (`tintim_fbid` + UTMs) e o link do anúncio apontando para o site
+- [ ] **Google Ads:** conferir a codificação automática (auto-tagging) e o sufixo de URL final
+- [ ] **Perfil do Google:** o campo "site" apontar para `/links/?utm_source=google&utm_medium=perfil`. Os botões nativos de WhatsApp e ligar do perfil e o botão de contato do Instagram não passam pela Tintim
+- [ ] **Tintim, conversas de teste:** 3 cliques de teste automatizados em 03/12/2026 no link "origem não identificada" (UTM `teste-automatizado`); podem ser ignorados no painel
 - [x] **Search Console, registro TXT:** adicionado no DNS do Registro.br em 23/11/2026, sem mexer nos registros do site
 - [ ] **Search Console, verificação:** o Felipe clicar em Verificar em search.google.com/search-console, na propriedade de Domínio (previsto para 24/11/2026). Alternativa, se falhar: meta tag de verificação no site
 
